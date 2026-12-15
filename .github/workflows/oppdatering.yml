@@ -37,4 +37,10 @@ jobs:
           git checkout main
           git pull origin main --rebase
           git add -A
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Automatisk oppdatering av filer" && git push origin main --force)
+          if git diff --staged --quiet; then
+            echo "Ingen endringer å committe, fortsetter."
+            exit 0
+          else
+            git commit -m "Automatisk oppdatering av filer"
+            git push origin main --force
+          fi
