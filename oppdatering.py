@@ -13,12 +13,15 @@ if not firebase_admin._apps:
 db = firestore.client()
 
 def finn_dato_i_tekst(tekst):
-    # Enkel regex for å finne mønstre som '11. januar' eller '1. mars'
-    treff = re.search(r'(\d{1,2})\.\s*([a-zA-ZæøåÆØÅ]+)', tekst)
+    # Forbedret regex for å håndtere linjeskift eller flere mellomrom
+    treff = re.search(r'(\d{1,2})\.\s+([a-zA-ZæøåÆØÅ]+)', tekst)
     if treff:
         dag = treff.group(1)
         maaned = treff.group(2)
-        return f"{dag}. {maaned}"
+        dato_streng = f"{dag}. {maaned}"
+        print(f"DEBUG: Fant mulig dato: {dato_streng}")
+        return dato_streng
+    print(f"DEBUG: Ingen dato funnet i teksten.")
     return None
 
 def skrap_og_oppdater():
@@ -37,9 +40,12 @@ def skrap_og_oppdater():
             response = requests.get(kilde['url'])
             soup = BeautifulSoup(response.text, 'html.parser')
             
-            # Hent all tekst fra paragrafer og overskrifter
+            # Hent all tekst fra paragrafer og overskrifter med mellomrom mellom elementer
             elementer = soup.find_all(['p', 'h1', 'h2', 'h3', 'li'])
-            full_tekst = " ".join([el.get_text() for el in elementer])
+            full_tekst = " ".join([el.get_text(separator=' ') for el in elementer])
+            
+            # Print utskrift for å verifisere teksten som leses
+            print(f"DEBUG: Utdratt tekstlengde for {kilde['navn']}: {len(full_tekst)} tegn")
             
             funnet_frist = finn_dato_i_tekst(full_tekst)
             
@@ -52,7 +58,7 @@ def skrap_og_oppdater():
                     'deadline_text': funnet_frist
                 }, merge=True)
             else:
-                print(f"Kunne ikke finne spesifikk dato for {kilde['navn']}")
+                print(f"⚠️ Kunne ikke finne spesifikk dato for {kilde['navn']}")
 
         except Exception as e:
             print(f"Feil ved skraping av {kilde['navn']}: {e}")
