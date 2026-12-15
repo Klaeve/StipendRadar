@@ -3,18 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>StipendRadar – Din Kreative Veiviser</title>
+  <title>StipendRadar 2027 – Din Kreative Veiviser</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
   <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-  <script src="https://unpkg.com/lucide@latest"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     body { font-family: 'Plus Jakarta Sans', sans-serif; }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen pb-12">
+<body class="bg-slate-50 text-slate-900 min-h-screen pb-16">
   <div id="root"></div>
 
   <script type="module">
@@ -33,33 +32,51 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
+    // Irrelevante nøkler som skal renses ut fra gammel Firebase-lagring
+    const REMOVED_LEGACY_TITLES = [
+      "Midtnorsk Filmsenter – Utviklingstilskudd"
+    ];
+
     window.firestoreDB = {
       loadUserData: async () => {
         try {
           const docRef = doc(db, "users", "default_user");
           const docSnap = await getDoc(docRef);
           if (docSnap.exists()) {
-            return docSnap.data();
+            const data = docSnap.data();
+            const cleanedStatus = { ...(data.status || {}) };
+            let needsCleanup = false;
+
+            REMOVED_LEGACY_TITLES.forEach(legacyTitle => {
+              if (legacyTitle in cleanedStatus) {
+                delete cleanedStatus[legacyTitle];
+                needsCleanup = true;
+              }
+            });
+
+            if (needsCleanup) {
+              await setDoc(docRef, { status: cleanedStatus }, { merge: true });
+            }
+
+            return {
+              status: cleanedStatus,
+              notes: data.notes || {},
+              customDeadlines: data.customDeadlines || {},
+              customGrants: data.customGrants || []
+            };
           } else {
             const initialData = {
-              status: {
-                "TEFT-stipendet (Sparebanken Møre)": "Planlagt",
-                "NFI – Utvikling av kortfilm og dramaserier": "Planlagt",
-                "Fond for utøvende kunstnere (FFUK) – Prosjektstøtte": "Planlagt",
-                "Mediefondet Zefyr – Produksjons- og utviklingstilskudd": "Planlagt",
-                "Kulturrom – Tilskudd til teknisk utstyr": "Planlagt",
-                "Midtnorsk Filmsenter – Utviklingstilskudd": "Planlagt",
-                "Kulturdirektoratet – Musiker- og ensembleordningen": "Planlagt",
-                "Vestnorsk Filmsenter – Utvikling og produksjon": "Planlagt"
-              },
-              notes: {}
+              status: {},
+              notes: {},
+              customDeadlines: {},
+              customGrants: []
             };
             await setDoc(docRef, initialData);
             return initialData;
           }
         } catch (e) {
-          console.error("Error loading mock data:", e);
-          return { status: {}, notes: {} };
+          console.error("Feil ved lasting av data fra Firebase:", e);
+          return { status: {}, notes: {}, customDeadlines: {}, customGrants: [] };
         }
       },
       saveUserData: async (data) => {
@@ -67,368 +84,286 @@
           const docRef = doc(db, "users", "default_user");
           await setDoc(docRef, data, { merge: true });
         } catch (e) {
-          console.error("Error saving data:", e);
+          console.error("Feil ved lagring til Firebase:", e);
         }
       }
     };
   </script>
 
   <script type="text/babel">
+    // Stabil SVG-ikonkomponent som unngår DOM-krasj i React ved fanebytte
+    function Icon({ name, className = "w-4 h-4" }) {
+      const icons = {
+        compass: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+          </svg>
+        ),
+        calendar: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+            <line x1="16" x2="16" y1="2" y2="6" />
+            <line x1="8" x2="8" y1="2" y2="6" />
+            <line x1="3" x2="21" y1="10" y2="10" />
+          </svg>
+        ),
+        folder: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z" />
+          </svg>
+        ),
+        search: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+        ),
+        notes: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8Z" />
+            <path d="M15 3v4a2 2 0 0 0 2 2h4" />
+            <path d="M8 13h8" />
+            <path d="M8 17h5" />
+          </svg>
+        ),
+        external: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M15 3h6v6" />
+            <path d="M10 14 21 3" />
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+          </svg>
+        ),
+        plus: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M5 12h14" />
+            <path d="M12 5v14" />
+          </svg>
+        ),
+        edit: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 20h9" />
+            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+          </svg>
+        ),
+        x: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        ),
+        trash: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M3 6h18" />
+            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+          </svg>
+        )
+      };
+      return icons[name] || null;
+    }
+
+    // Kun relevante ordninger for Nasjonalt, Bergen/Vestland og Møre og Romsdal (2027-årshjul)
     const INITIAL_GRANTS = [
       {
-        id: "teft",
-        title: "TEFT-stipendet (Sparebanken Møre)",
-        category: "Film & Kultur",
-        orgType: "Privat",
-        description: "For unge talenter fra Møre og Romsdal innen kunst og kultur.",
-        deadline: "2027-03-01",
-        tags: ["Møre og Romsdal", "Under 30"],
-        url: "https://www.sbm.no/om-oss/samfunnsansvar/teft-stipend"
+        id: "fritt-ord-jan",
+        title: "Fritt Ord – Dokumentarfilm, musikk- og kulturprosjekter (Vinter)",
+        category: "Kultur & Tverrfaglig",
+        region: "Nasjonalt",
+        orgType: "Privat / ENK / AS",
+        description: "Støtte til dokumentarfilm, samfunnsaktuelle kulturprosjekter, formidling og debatt/arrangementer (søknader over og under 100 000 kr har ca. 6 faste møter i året).",
+        deadline: "2027-01-15",
+        cycleNote: "Flere runder årlig (jan, mar, mai, aug, sep, nov)",
+        tags: ["Nasjonalt", "Dokumentar", "Kulturformidling"],
+        url: "https://frittord.no/nb/sok-stotte"
       },
       {
-        id: "nfi-utvikling",
-        title: "NFI – Utvikling av kortfilm og dramaserier",
-        category: "Film",
-        orgType: "AS",
-        description: "Støtte til utvikling av idé, manus og konsept for film og TV.",
-        deadline: "2027-04-15",
-        tags: ["AS", "Film", "Serieskaper"],
-        url: "https://www.nfi.no/"
-      },
-      {
-        id: "ffuk",
-        title: "Fond for utøvende kunstnere (FFUK) – Prosjektstøtte",
+        id: "ffuk-vinter",
+        title: "Fond for utøvende kunstnere (FFUK) – Prosjekt- og reisestøtte (Vinter)",
         category: "Musikk",
-        orgType: "Privat / ENK",
-        description: "Støtte til profesjonelle utøvende musikere for konsert- og plateprosjekter.",
-        deadline: "2027-03-20",
-        tags: ["Musiker", "Turné/Innspilling"],
-        url: "https://ffuk.no/"
+        region: "Nasjonalt",
+        orgType: "Privat / ENK / AS",
+        description: "Støtte til profesjonelle utøvende musikere for konsertvirksomhet, turné, fonograminnspilling og reise/etterutdanning.",
+        deadline: "2027-01-20",
+        cycleNote: "Faste utvalg gjennom året (vinter, vår, høst)",
+        tags: ["Musiker", "Turné", "Innspilling"],
+        url: "https://www.ffuk.no/sok-stotte.329200.no.html"
       },
       {
-        id: "zefyr",
-        title: "Mediefondet Zefyr – Produksjons- og utviklingstilskudd",
+        id: "bergen-tiltak-vaar",
+        title: "Bergen kommune – Kunst- og kulturtiltak / Konsertarrangør (Hovedfrist vår)",
+        category: "Konsert & Arrangør",
+        region: "Bergen & Vestland",
+        orgType: "ENK / AS / Organisasjon",
+        description: "Tilskudd til profesjonelle kunst- og kulturprosjekter, konserter, festivaler og kulturtiltak i Bergen.",
+        deadline: "2027-02-01",
+        cycleNote: "Hovedfrist vår (ofte 1. feb) + høstfrist",
+        tags: ["Bergen", "Konsert", "Kulturprosjekt"],
+        url: "https://www.bergen.kommune.no/innbyggerhjelpen/kultur-idrett-og-fritid/kultur/tilskudd-og-stipend"
+      },
+      {
+        id: "flb-prosjekt",
+        title: "Fond for lyd og bilde (Kulturdirektoratet) – Musikk, kortfilm og scene",
         category: "Film",
+        region: "Nasjonalt",
+        orgType: "Privat / ENK / AS",
+        description: "Prosjektstøtte til produksjon og formidling av lydopptak, musikkvideo, kortfilm, dokumentarfilm og scenekunst.",
+        deadline: "2027-02-02",
+        cycleNote: "Årlig hovedfrist tidlig februar + løpende turné/markedsføring",
+        tags: ["Kortfilm", "Dokumentar", "Musikkinnspilling"],
+        url: "https://www.kulturdirektoratet.no/fond-for-lyd-og-bilde"
+      },
+      {
+        id: "zefyr-vaar-1",
+        title: "Mediefondet Zefyr – Utviklings- og produksjonstilskudd (Runde 1)",
+        category: "Film",
+        region: "Vestland & Møre og Romsdal",
         orgType: "AS",
-        description: "Regionalt fondstilskudd for audiovisuelle produksjoner i Vestland.",
-        deadline: "2027-05-10",
-        tags: ["Vestland", "AS", "Spillefilm"],
+        description: "Regionalt fondstilskudd for spillefilm, dokumentar, dramaserier og spill i både Vestland og Møre og Romsdal.",
+        deadline: "2027-02-10",
+        cycleNote: "3–4 søknadsrunder i året (vinter, vår, høst)",
+        tags: ["Vestland", "Møre og Romsdal", "AS", "Film & Serie"],
         url: "https://zefyr.no/"
       },
       {
-        id: "kulturrom",
-        title: "Kulturrom – Tilskudd til teknisk utstyr",
-        category: "Musikk & Konsert",
+        id: "vestnorsk-vaar-1",
+        title: "Vestnorsk Filmsenter – Utvikling og produksjon (Runde 1)",
+        category: "Film",
+        region: "Vestland & Møre og Romsdal",
+        orgType: "AS",
+        description: "Tilskudd til utvikling og produksjon av kortfilm, dokumentar og dramaserier for filmskapere i Vestland og Møre og Romsdal.",
+        deadline: "2027-02-15",
+        cycleNote: " ca. 4 runder årlig (feb, mai, sep, nov)",
+        tags: ["Bergen/Vestland", "Møre og Romsdal", "Kortfilm", "Dokumentar"],
+        url: "https://vestnorskfilm.no/"
+      },
+      {
+        id: "bergen-stipend",
+        title: "Bergen kommune – Kulturstipend og arbeidsstipend",
+        category: "Kultur & Tverrfaglig",
+        region: "Bergen & Vestland",
+        orgType: "Privat / Kunstner",
+        description: "Stipend for profesjonelle kunstnere og kulturarbeidere bosatt eller med virke i Bergen.",
+        deadline: "2027-02-15",
+        cycleNote: "Årlig vårfrist (februar/mars)",
+        tags: ["Bergen", "Kunstnerstipend", " Musikk & Film"],
+        url: "https://www.bergen.kommune.no/innbyggerhjelpen/kultur-idrett-og-fritid/kultur/tilskudd-og-stipend"
+      },
+      {
+        id: "kulturrom-vaar",
+        title: "Kulturrom – Tilskudd til teknisk utstyr og øvings-/konsertlokaler (Vår)",
+        category: "Konsert & Arrangør",
+        region: "Nasjonalt",
         orgType: "AS / Organisasjon",
-        description: "Tilskudd til innkjøp av nødvendig teknisk utstyr for øving og fremføring.",
+        description: "Tilskudd til innkjøp av lyd-, lys- og sceneutstyr samt utbedring av lokaler for øving og fremføring.",
         deadline: "2027-03-01",
-        tags: ["AS / Organisasjon", "Lyd & Lys"],
+        cycleNote: "Fast frist 1. mars og 1. september",
+        tags: ["Lyd & Lys", "Konsertlokale", "Utstyr"],
         url: "https://kulturrom.no/"
       },
       {
-        id: "midtnorsk",
-        title: "Midtnorsk Filmsenter – Utviklingstilskudd",
-        category: "Film",
-        orgType: "AS / Dokumentar",
-        description: "Tilskudd til filmskapere og produsenter med tilhørighet til Trøndelag.",
-        deadline: "2027-04-01",
-        tags: ["Dokumentar", "Kortfilm"],
-        url: "https://midtnorskfilm.no/"
+        id: "teft-sbm",
+        title: "TEFT-stipendet & TEFT-midler (Sparebanken Møre)",
+        category: "Kultur & Tverrfaglig",
+        region: "Møre og Romsdal",
+        orgType: "Privat / Organisasjon",
+        description: "Talentstipend innen kultur/musikk/kunst og prosjektmidler med tilknytning til Møre og Romsdal.",
+        deadline: "2027-03-01",
+        cycleNote: "Årlig vårutlysning (sjekk portal for eksakt dato)",
+        tags: ["Møre og Romsdal", "Talentstipend", "Kultur"],
+        url: "https://www.sbm.no/samfunnsengasjement"
       },
       {
-        id: "kulturraadet",
-        title: "Kulturdirektoratet – Musiker- og ensembleordningen",
-        category: "Musikk & Konsert",
-        orgType: "Organisasjon",
-        description: "Støtte til frie grupper og artister innen musikk.",
-        deadline: "2027-06-02",
-        tags: ["Musikk", "Ensemble"],
-        url: "https://www.kulturdirektoratet.no/"
+        id: "mrfylke-kultur",
+        title: "Møre og Romsdal fylkeskommune – Fylkeskulturstipend og kulturprosjekt",
+        category: "Kultur & Tverrfaglig",
+        region: "Møre og Romsdal",
+        orgType: "Privat / ENK / AS / Org",
+        description: "Stipend og tilskudd til regionale kunst- og kulturprosjekt, festivaler og formidling i Møre og Romsdal.",
+        deadline: "2027-03-01",
+        cycleNote: "Vårfrist (feb/mars) + høstordninger",
+        tags: ["Møre og Romsdal", "Fylkeskommune", "Prosjektstøtte"],
+        url: "https://mrfylke.no/tilskot-og-stipend"
       },
       {
-        id: "vestnorsk",
-        title: "Vestnorsk Filmsenter – Utvikling og produksjon",
+        id: "kdir-arrangor-vaar",
+        title: "Kulturdirektoratet – Arrangørstøtte musikk (Konsertarrangører vår)",
+        category: "Konsert & Arrangør",
+        region: "Nasjonalt",
+        orgType: "ENK / AS / Organisasjon",
+        description: "Tilskudd til konsertserier, helårsarrangører og musikkfestivaler over hele landet.",
+        deadline: "2027-03-02",
+        cycleNote: "Faste hovedfrister mars og september/desember",
+        tags: ["Konsertarrangør", "Festival", "Musikk"],
+        url: "https://www.kulturdirektoratet.no/stotteordninger"
+      },
+      {
+        id: "kdir-musiker-vaar",
+        title: "Kulturdirektoratet – Musiker- og ensembleordningen / Publisering (Vår)",
+        category: "Musikk",
+        region: "Nasjonalt",
+        orgType: "ENK / AS / Organisasjon",
+        description: "Støtte til konsertvirksomhet, turneer for musikere/ensembler samt innspilling og publisering av musikk.",
+        deadline: "2027-03-02",
+        cycleNote: "Faste frister mars, september og desember",
+        tags: ["Musiker", "Ensemble", "Turné", "Utgivelse"],
+        url: "https://www.kulturdirektoratet.no/stotteordninger"
+      },
+      {
+        id: "spv-kultur-vaar",
+        title: "Sparebanken Vest – Prosjektmidler Kunst og Kultur (Vår)",
+        category: "Kultur & Tverrfaglig",
+        region: "Bergen & Vestland",
+        orgType: "Organisasjon / Stiftelse / Tiltak",
+        description: "Allmennyttige midler til konserter, kulturarrangementer, utstyr og skapende kulturtiltak på Vestlandet.",
+        deadline: "2027-03-15",
+        cycleNote: "Vår- og høstfrist",
+        tags: ["Vestland", "Bergen", "Kulturmidler"],
+        url: "https://www.spv.no/om-oss/samfunnsansvar/sok-om-midler"
+      },
+      {
+        id: "ffuk-vaar",
+        title: "Fond for utøvende kunstnere (FFUK) – Prosjektstøtte (Vår)",
+        category: "Musikk",
+        region: "Nasjonalt",
+        orgType: "Privat / ENK / AS",
+        description: "Støtte til konserter, turneer og plateinnspillinger med profesjonelle utøvere.",
+        deadline: "2027-03-20",
+        cycleNote: "Vårrunde",
+        tags: ["Musikk", "Konsert", "Innspilling"],
+        url: "https://www.ffuk.no/sok-stotte.329200.no.html"
+      },
+      {
+        id: "nfi-kort-dok-vaar",
+        title: "Norsk filminstitutt (NFI) – Kortfilm, dokumentar og dramaserier (Vår)",
         category: "Film",
+        region: "Nasjonalt",
         orgType: "AS",
-        description: "Tilskudd til utvikling og produksjon av kortfilm og dokumentar.",
+        description: "Nasjonalt tilskudd til utvikling og produksjon av kortfilm, dokumentar og dramaserier gjennom uavhengig produksjonsselskap.",
+        deadline: "2027-04-15",
+        cycleNote: "Flere faste og løpende ordninger gjennom året",
+        tags: ["NFI", "AS", "Kortfilm", "Dokumentar", "Serie"],
+        url: "https://www.nfi.no/sok-tilskudd"
+      },
+      {
+        id: "zefyr-vaar-2",
+        title: "Mediefondet Zefyr – Produksjons- og utviklingstilskudd (Vårrunde)",
+        category: "Film",
+        region: "Vestland & Møre og Romsdal",
+        orgType: "AS",
+        description: "Regionalt fondstilskudd for audiovisuelle produksjoner med tilknytning til Vestland og Møre og Romsdal.",
+        deadline: "2027-05-10",
+        cycleNote: "Vårrunde",
+        tags: ["Vestland", "Møre og Romsdal", "AS", "Film"],
+        url: "https://zefyr.no/"
+      },
+      {
+        id: "vestnorsk-vaar-2",
+        title: "Vestnorsk Filmsenter – Utvikling og produksjon (Vårrunde)",
+        category: "Film",
+        region: "Vestland & Møre og Romsdal",
+        orgType: "AS",
+        description: "Tilskudd til utvikling og produksjon av dokumentar og kortfilm i Vestland og Møre og Romsdal.",
         deadline: "2027-05-15",
-        tags: ["Kortfilm", "Dokumentar"],
-        url: "https://vestnorskfilm.no/"
-      }
-    ];
-
-    const STATUS_OPTIONS = ['Planlagt', 'Under arbeid', 'Sendt', 'Innvilget', 'Avslag'];
-    const CATEGORIES = ['Alle', 'Film', 'Musikk', 'Tverrfaglig', 'Musikk & Konsert'];
-
-    function App() {
-      const [grants, setGrants] = React.useState(INITIAL_GRANTS);
-      const [searchQuery, setSearchQuery] = React.useState('');
-      const [selectedCategory, setSelectedCategory] = React.useState('Alle');
-      const [activeTab, setActiveTab] = React.useState('Frister & Nedtelling');
-      const [userStatus, setUserStatus] = React.useState({});
-      const [userNotes, setUserNotes] = React.useState({});
-      const [selectedGrant, setSelectedGrant] = React.useState(null);
-
-      React.useEffect(() => {
-        async function loadData() {
-          const data = await window.firestoreDB.loadUserData();
-          setUserStatus(data.status || {});
-          setUserNotes(data.notes || {});
-        }
-        loadData();
-      }, []);
-
-      const updateStatus = (grantTitle, newStatus) => {
-        const updated = { ...userStatus, [grantTitle]: newStatus };
-        setUserStatus(updated);
-        window.firestoreDB.saveUserData({ status: updated, notes: userNotes });
-      };
-
-      const updateGrantNotes = (grantId, notes) => {
-        const updated = { ...userNotes, [grantId]: notes };
-        setUserNotes(updated);
-        window.firestoreDB.saveUserData({ status: userStatus, notes: updated });
-      };
-
-      const sortGrantsByDate = () => {
-        const sorted = [...grants].sort((a, b) => new Date(a.deadline) - new Date(b.deadline));
-        setGrants(sorted);
-      };
-
-      const filteredGrants = grants.filter(grant => {
-        const matchesSearch = grant.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                              grant.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                              grant.tags.some(t => t.toLowerCase().includes(searchQuery.toLowerCase()));
-        const matchesCategory = selectedCategory === 'Alle' || grant.category === selectedCategory;
-        return matchesSearch && matchesCategory;
-      });
-
-      const stats = {
-        planned: Object.values(userStatus).filter(s => s === 'Planlagt').length,
-        sent: Object.values(userStatus).filter(s => s === 'Sendt').length,
-        approved: Object.values(userStatus).filter(s => s === 'Innvilget').length
-      };
-
-      return (
-        <div className="max-w-4xl mx-auto px-4 pt-8">
-          <header className="mb-8 bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 bg-indigo-50 rounded-xl flex items-center justify-center text-indigo-600 font-bold text-xl">
-                <i data-lucide="compass"></i>
-              </div>
-              <div>
-                <h1 className="text-2xl font-bold flex items-center gap-2">
-                  StipendRadar
-                  <span className="text-xs bg-teal-50 text-teal-700 px-2 py-0.5 rounded-full font-medium border border-teal-200">Sky-synkronisert</span>
-                </h1>
-                <p className="text-slate-500 text-sm">Skreddersydd oversikt for skapere i Bergen & Molde (Film, Musikk & AS)</p>
-              </div>
-            </div>
-          </header>
-
-          <section className="grid grid-cols-3 gap-4 mb-8">
-            <div className="bg-white p-4 rounded-xl border border-slate-100 text-center shadow-xs">
-              <div className="text-2xl font-bold text-slate-800">{stats.planned}</div>
-              <div className="text-xs text-slate-500 uppercase tracking-wider font-semibold mt-1">Planlagt</div>
-            </div>
-            <div className="bg-white p-4 rounded-xl border border-slate-100 text-center shadow-xs">
-              <div className="text-2xl font-bold text-slate-800">{stats.sent}</div>
-              <div className="text-xs text-slate-500 uppercase tracking-wider font-semibold mt-1">Sendt</div>
-            </div>
-            <div className="bg-white p-4 rounded-xl border border-slate-100 text-center shadow-xs">
-              <div className="text-2xl font-bold text-slate-800">{stats.approved}</div>
-              <div className="text-xs text-slate-500 uppercase tracking-wider font-semibold mt-1">Innvilget</div>
-            </div>
-          </section>
-
-          <div className="flex border-b border-slate-200 mb-6">
-            <button
-              onClick={() => setActiveTab('Frister & Nedtelling')}
-              className={`pb-3 px-4 font-semibold text-sm transition-colors flex items-center gap-2 ${activeTab === 'Frister & Nedtelling' ? 'border-b-2 border-indigo-600 text-indigo-600' : 'text-slate-400 hover:text-slate-600'}`}
-            >
-              <i data-lucide="calendar" className="w-4 h-4"></i>
-              Frister & Nedtelling
-            </button>
-            <button
-              onClick={() => setActiveTab('Mine Søknader')}
-              className={`pb-3 px-4 font-semibold text-sm transition-colors flex items-center gap-2 ${activeTab === 'Mine Søknader' ? 'border-b-2 border-indigo-600 text-indigo-600' : 'text-slate-400 hover:text-slate-600'}`}
-            >
-              <i data-lucide="folder-kanban" className="w-4 h-4"></i>
-              Mine Søknader
-            </button>
-          </div>
-
-          {activeTab === 'Frister & Nedtelling' ? (
-            <div>
-              <div className="bg-white p-4 rounded-xl border border-slate-100 shadow-xs mb-6 space-y-4">
-                <div className="relative">
-                  <input
-                    type="text"
-                    placeholder="Søk i ordninger, steder eller merkelapper..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  />
-                  <i data-lucide="search" className="absolute left-3 top-3 w-4 h-4 text-slate-400"></i>
-                </div>
-
-                <div className="flex items-center justify-between">
-                  <div className="flex flex-wrap gap-2">
-                    {CATEGORIES.map(cat => (
-                      <button
-                        key={cat}
-                        onClick={() => setSelectedCategory(cat)}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${selectedCategory === cat ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
-                      >
-                        {cat}
-                      </button>
-                    ))}
-                  </div>
-                  <button
-                    onClick={sortGrantsByDate}
-                    className="px-4 py-2 bg-indigo-50 text-indigo-700 rounded-lg text-xs font-semibold hover:bg-indigo-100 flex items-center gap-1.5 transition-colors"
-                  >
-                    <i data-lucide="arrow-down-up" className="w-3.5 h-3.5"></i>
-                    Sorter etter frist
-                  </button>
-                </div>
-              </div>
-
-              <div id="grants-container" className="space-y-4">
-                {filteredGrants.map(grant => {
-                  const status = userStatus[grant.title] || 'Planlagt';
-                  const deadlineDate = new Date(grant.deadline);
-                  const today = new Date();
-                  const diffTime = deadlineDate - today;
-                  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-
-                  return (
-                    <div key={grant.id} className="bg-white p-6 rounded-xl border border-slate-100 shadow-xs flex flex-col justify-between hover:border-slate-200 transition-all gap-4">
-                      <div>
-                        <div className="flex items-start justify-between gap-4 mb-2">
-                          <div>
-                            <div className="flex items-center gap-2 mb-1">
-                              <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 bg-slate-100 text-slate-600 rounded-md">{grant.category}</span>
-                              <span className="text-[10px] font-semibold px-2 py-0.5 bg-slate-50 text-slate-500 rounded-md border border-slate-200">{grant.orgType}</span>
-                            </div>
-                            <h3 className="text-lg font-bold text-slate-900">{grant.title}</h3>
-                          </div>
-                          <select
-                            value={status}
-                            onChange={(e) => updateStatus(grant.title, e.target.value)}
-                            className="text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                          >
-                            {STATUS_OPTIONS.map(opt => (
-                              <option key={opt} value={opt}>{opt}</option>
-                            ))}
-                          </select>
-                        </div>
-                        <p className="text-sm text-slate-600 mb-4">{grant.description}</p>
-                        <div className="flex flex-wrap gap-1.5">
-                          {grant.tags.map(t => (
-                            <span key={t} className="text-[11px] bg-slate-50 text-slate-500 px-2 py-0.5 rounded-md border border-slate-100">{t}</span>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
-                        <div>
-                          <span className="font-semibold text-slate-400 block uppercase tracking-wider text-[10px]">Frist</span>
-                          <span className="font-bold text-slate-800">{grant.deadline}</span>
-                          <span className="ml-2 text-rose-600 font-semibold">({diffDays} dager igjen)</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <button
-                            onClick={() => setSelectedGrant(grant)}
-                            className="px-3 py-1.5 text-slate-600 hover:bg-slate-50 rounded-lg font-semibold transition-colors flex items-center gap-1"
-                          >
-                            <i data-lucide="notepad-text" className="w-3.5 h-3.5"></i>
-                            Notater
-                          </button>
-                          <a
-                            href={grant.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="px-4 py-2 bg-indigo-600 text-white rounded-lg font-semibold hover:bg-indigo-700 transition-colors flex items-center gap-1.5"
-                          >
-                            Sjekk portal
-                            <i data-lucide="external-link" className="w-3.5 h-3.5"></i>
-                          </a>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {INITIAL_GRANTS.filter(g => userStatus[g.title] && userStatus[g.title] !== 'Planlagt').map(grant => {
-                const status = userStatus[grant.title];
-                const notes = userNotes[grant.id] || '';
-                return (
-                  <div key={grant.id} className="bg-white p-6 rounded-xl border border-slate-100 shadow-xs flex flex-col gap-4">
-                    <div className="flex items-start justify-between gap-4">
-                      <div>
-                        <span className="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md">{status}</span>
-                        <h3 className="text-lg font-bold text-slate-900 mt-1">{grant.title}</h3>
-                      </div>
-                      <span className="text-xs font-semibold text-slate-400">{grant.deadline}</span>
-                    </div>
-
-                    <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
-                      <div className="text-xs font-semibold text-slate-500 mb-2">Dine notater:</div>
-                      <textarea
-                        rows="3"
-                        placeholder="Hvilket prosjekt søker du for? (f.eks. Pilot-budsjett, album...)"
-                        value={notes}
-                        onChange={(e) => updateGrantNotes(grant.id, e.target.value)}
-                        className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-
-          {selectedGrant && (
-            <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-              <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-100 space-y-4">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-                  <h3 className="font-bold text-lg text-slate-900">Notater for: {selectedGrant.title}</h3>
-                  <button onClick={() => setSelectedGrant(null)} className="text-slate-400 hover:text-slate-600">
-                    <i data-lucide="x" className="w-5 h-5"></i>
-                  </button>
-                </div>
-                <textarea
-                  rows="5"
-                  placeholder="Skriv inn detaljer eller oppdateringer om søknaden her..."
-                  value={userNotes[selectedGrant.id] || ''}
-                  onChange={(e) => updateGrantNotes(selectedGrant.id, e.target.value)}
-                  className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                />
-                <button
-                  onClick={() => setSelectedGrant(null)}
-                  className="w-full py-2.5 bg-indigo-600 text-white rounded-xl font-semibold hover:bg-indigo-700 transition-colors text-sm"
-                >
-                  Ferdig
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
-      );
-    }
-
-    const root = ReactDOM.createRoot(document.getElementById('root'));
-    root.render(<App />);
-
-    setTimeout(() => {
-      if (window.lucide) {
-        window.lucide.createIcons();
-      }
-    }, 100);
-  </script>
-</body>
-</html>
+        cycleNote: "Vårrunde (følges av høstrunde i sep/nov)",
+        tags: ["Bergen/Vestland", "Møre og Romsdal", "Kortfilm", "Dokument
