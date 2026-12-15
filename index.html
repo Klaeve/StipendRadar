@@ -61,6 +61,7 @@
               status: cleanedStatus,
               notes: data.notes || {},
               customDeadlines: data.customDeadlines || {},
+              customUrls: data.customUrls || {},
               customGrants: data.customGrants || []
             };
           } else {
@@ -68,6 +69,7 @@
               status: {},
               notes: {},
               customDeadlines: {},
+              customUrls: {},
               customGrants: []
             };
             await setDoc(docRef, initialData);
@@ -75,7 +77,7 @@
           }
         } catch (e) {
           console.error("Feil ved lasting av data fra Firebase:", e);
-          return { status: {}, notes: {}, customDeadlines: {}, customGrants: [] };
+          return { status: {}, notes: {}, customDeadlines: {}, customUrls: {}, customGrants: [] };
         }
       },
       saveUserData: async (data) => {
@@ -163,6 +165,18 @@
 
     const INITIAL_GRANTS = [
       {
+        id: "vestnorsk-vaar-1",
+        title: "Vestnorsk Filmsenter – Utvikling og produksjon (Runde 1)",
+        category: "Film",
+        region: "Vestland & Møre og Romsdal",
+        orgType: "AS",
+        description: "Tilskudd til utvikling og produksjon av kortfilm, dokumentar og dramaserier for filmskapere i Vestland og Møre og Romsdal.",
+        deadline: "2027-01-11",
+        cycleNote: "Flere runder årlig",
+        tags: ["Bergen/Vestland", "Møre og Romsdal", "Kortfilm", "Dokumentar"],
+        url: "https://vestnorskfilm.no/hva-skjer/frist-vestnorsk-filmsenter"
+      },
+      {
         id: "fritt-ord-jan",
         title: "Fritt Ord – Dokumentarfilm, musikk- og kulturprosjekter (Vinter)",
         category: "Kultur & Tverrfaglig",
@@ -196,7 +210,7 @@
         deadline: "2027-02-01",
         cycleNote: "Hovedfrist vår",
         tags: ["Bergen", "Konsert", "Kulturprosjekt"],
-        url: "https://www.bergen.kommune.no/innbyggerhjelpen/kultur-idrett-og-fritid/kultur/tilskudd-og-stipend"
+        url: "https://www.bergen.kommune.no/innbyggerhjelpen/kultur-idrett-og-fritid/kultur/tilskudd-priser-og-stipend"
       },
       {
         id: "flb-prosjekt",
@@ -208,7 +222,7 @@
         deadline: "2027-02-02",
         cycleNote: "Årlig hovedfrist tidlig februar",
         tags: ["Kortfilm", "Dokumentar", "Musikkinnspilling"],
-        url: "https://www.kulturdirektoratet.no/fond-for-lyd-og-bilde"
+        url: "https://www.kulturdirektoratet.no/stotteordninger"
       },
       {
         id: "zefyr-vaar-1",
@@ -223,18 +237,6 @@
         url: "https://zefyr.no/"
       },
       {
-        id: "vestnorsk-vaar-1",
-        title: "Vestnorsk Filmsenter – Utvikling og produksjon (Runde 1)",
-        category: "Film",
-        region: "Vestland & Møre og Romsdal",
-        orgType: "AS",
-        description: "Tilskudd til utvikling og produksjon av kortfilm, dokumentar og dramaserier for filmskapere i Vestland og Møre og Romsdal.",
-        deadline: "2027-02-15",
-        cycleNote: "Flere runder årlig",
-        tags: ["Bergen/Vestland", "Møre og Romsdal", "Kortfilm", "Dokumentar"],
-        url: "https://vestnorskfilm.no/"
-      },
-      {
         id: "bergen-stipend",
         title: "Bergen kommune – Kulturstipend og arbeidsstipend",
         category: "Kultur & Tverrfaglig",
@@ -244,7 +246,7 @@
         deadline: "2027-02-15",
         cycleNote: "Årlig vårfrist",
         tags: ["Bergen", "Kunstnerstipend", "Musikk & Film"],
-        url: "https://www.bergen.kommune.no/innbyggerhjelpen/kultur-idrett-og-fritid/kultur/tilskudd-og-stipend"
+        url: "https://www.bergen.kommune.no/innbyggerhjelpen/kultur-idrett-og-fritid/kultur/tilskudd-priser-og-stipend"
       },
       {
         id: "kulturrom-vaar",
@@ -280,7 +282,7 @@
         deadline: "2027-03-01",
         cycleNote: "Vårfrist + høstordninger",
         tags: ["Møre og Romsdal", "Fylkeskommune", "Prosjektstøtte"],
-        url: "https://mrfylke.no/tilskot-og-stipend"
+        url: "https://mrfylke.no/tenester/kultur-idrett-og-friluftsliv/tilskot-og-stipend"
       },
       {
         id: "kdir-arrangor-vaar",
@@ -316,7 +318,7 @@
         deadline: "2027-03-15",
         cycleNote: "Vår- og høstfrist",
         tags: ["Vestland", "Bergen", "Kulturmidler"],
-        url: "https://www.spv.no/om-oss/samfunnsansvar/sok-om-midler"
+        url: "https://www.spv.no/om-oss/samfunnsansvar"
       },
       {
         id: "ffuk-vaar",
@@ -343,6 +345,18 @@
         url: "https://www.nfi.no/sok-tilskudd"
       },
       {
+        id: "vestnorsk-vaar-2",
+        title: "Vestnorsk Filmsenter – Utvikling og produksjon (Vårrunde)",
+        category: "Film",
+        region: "Vestland & Møre og Romsdal",
+        orgType: "AS",
+        description: "Tilskudd til utvikling og produksjon av dokumentar, kortfilm og spillefilm i Vestland og Møre og Romsdal.",
+        deadline: "2027-05-03",
+        cycleNote: "Vårrunde",
+        tags: ["Bergen/Vestland", "Møre og Romsdal", "Kortfilm", "Dokumentar"],
+        url: "https://vestnorskfilm.no/hva-skjer/frist-vestnorsk-filmsenter"
+      },
+      {
         id: "zefyr-vaar-2",
         title: "Mediefondet Zefyr – Produksjons- og utviklingstilskudd (Vårrunde)",
         category: "Film",
@@ -353,18 +367,6 @@
         cycleNote: "Vårrunde",
         tags: ["Vestland", "Møre og Romsdal", "AS", "Film"],
         url: "https://zefyr.no/"
-      },
-      {
-        id: "vestnorsk-vaar-2",
-        title: "Vestnorsk Filmsenter – Utvikling og produksjon (Vårrunde)",
-        category: "Film",
-        region: "Vestland & Møre og Romsdal",
-        orgType: "AS",
-        description: "Tilskudd til utvikling og produksjon av dokumentar og kortfilm i Vestland og Møre og Romsdal.",
-        deadline: "2027-05-15",
-        cycleNote: "Vårrunde",
-        tags: ["Bergen/Vestland", "Møre og Romsdal", "Kortfilm", "Dokumentar"],
-        url: "https://vestnorskfilm.no/"
       },
       {
         id: "kulturrom-host",
@@ -409,10 +411,10 @@
         region: "Vestland & Møre og Romsdal",
         orgType: "AS",
         description: "Høstens søknadsrunde for utvikling og produksjon av kortfilm, dokumentar, spillefilm og serier.",
-        deadline: "2027-09-15",
+        deadline: "2027-08-09",
         cycleNote: "Høstrunde",
         tags: ["Vestland", "Møre og Romsdal", "AS", "Film"],
-        url: "https://vestnorskfilm.no/"
+        url: "https://vestnorskfilm.no/hva-skjer/frist-vestnorsk-filmsenter"
       },
       {
         id: "ffuk-host",
@@ -440,6 +442,7 @@
     function App() {
       const [customGrants, setCustomGrants] = React.useState([]);
       const [customDeadlines, setCustomDeadlines] = React.useState({});
+      const [customUrls, setCustomUrls] = React.useState({});
       const [searchQuery, setSearchQuery] = React.useState('');
       const [selectedCategory, setSelectedCategory] = React.useState('Alle');
       const [selectedRegion, setSelectedRegion] = React.useState('Alle regioner');
@@ -466,6 +469,7 @@
           setUserStatus(data.status || {});
           setUserNotes(data.notes || {});
           setCustomDeadlines(data.customDeadlines || {});
+          setCustomUrls(data.customUrls || {});
           setCustomGrants(data.customGrants || []);
         }
         loadData();
@@ -474,10 +478,11 @@
       const allGrants = React.useMemo(() => {
         const merged = [...INITIAL_GRANTS, ...customGrants].map(g => ({
           ...g,
-          deadline: customDeadlines[g.id] || g.deadline
+          deadline: customDeadlines[g.id] || g.deadline,
+          url: customUrls[g.id] || g.url
         }));
         return merged.sort((a, b) => new Date(a.deadline) - new Date(b.deadline));
-      }, [customGrants, customDeadlines]);
+      }, [customGrants, customDeadlines, customUrls]);
 
       const getGrantStatus = (grant) => {
         return userStatus[grant.id] || userStatus[grant.title] || 'Planlagt';
@@ -702,7 +707,7 @@
                   const year = deadlineDate.getFullYear();
 
                   const prevGrant = index > 0 ? filteredGrants[index - 1] : null;
-                  const prevMonth = prevGrant ? new Date(prevGrant.deadline).getMonth() : -1;
+                  const prevMonth = prevGrant ? new Date(prevGrant.deadline + 'T23:59:59').getMonth() : -1;
                   const showMonthHeader = monthIndex !== prevMonth;
 
                   const hasNote = Boolean(userNotes[grant.id] && userNotes[grant.id].trim());
