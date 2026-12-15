@@ -1,0 +1,28 @@
+name: Oppdater Frister
+on:
+  schedule:
+    - cron: '0 0 * * 1'
+  workflow_dispatch:
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Hent Arkiv
+        uses: actions/checkout@v3
+
+      - name: Sett opp Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.9'
+
+      - name: Oppdater Data
+        run: |
+          python oppdater_script.py
+
+      - name: Commit og Push Endringer
+        run: |
+          git config --global user.name 'GitHub Action'
+          git config --global user.email 'action@github.com'
+          git add -A
+          git diff --quiet && git diff --staged --quiet || (git commit -m 'Automatisk oppdatering av frister' && git push)
