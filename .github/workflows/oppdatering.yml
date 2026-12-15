@@ -17,7 +17,12 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Installer avhengigheter
+      - name: Opprett Nøkkelfil
+        env:
+          FIREBASE_KEY: ${{ secrets.FIREBASE_SA_JSON }}
+        run: echo "$FIREBASE_KEY" > serviceAccountKey.json
+
+      - name: Installer Avhengigheter
         run: python -m pip install requests beautifulsoup4 firebase-admin
 
       - name: Oppdater Data
