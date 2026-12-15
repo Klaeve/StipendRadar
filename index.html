@@ -557,6 +557,20 @@
         window.lucide.createIcons();
       }
     }, 100);
+    // Funksjon for å sortere tilskudd// Legg til denne i skript-delen din
+function sortGrantsByDate() {
+  const container = document.getElementById('grants-container'); // Juster ID etter din HTML
+  const items = Array.from(container.children);
+
+  items.sort((a, b) => {
+    const dateA = new Date(a.dataset.deadline); // Sørg for at elementene har en data-deadline attributt
+    const dateB = new Date(b.dataset.deadline);
+    return dateA - dateB;
+  });
+
+  items.forEach(item => container.appendChild(item));
+}
+
   </script>
 </body>
 </html>
