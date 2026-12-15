@@ -1,4 +1,4 @@
-Sist oppdatert: 2026-12-15T18:17:39.778464Z
+Sist oppdatert: 2026-12-15T18:30:24.185820Z
 vestnorsk-vaar-1: 2027-01-11
 vestnorsk-vaar-2: 2027-05-03
 vestnorsk-host: 2027-08-09
