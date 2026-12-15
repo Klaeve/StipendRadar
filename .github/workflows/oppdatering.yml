@@ -34,5 +34,7 @@ jobs:
         run: |
           git config --global user.name "GitHub Action"
           git config --global user.email "action@github.com"
+          git checkout main
+          git pull origin main --rebase
           git add -A
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Automatisk oppdatering av filer" && git pull --rebase && git push https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git)
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Automatisk oppdatering av filer" && git push https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git main)
