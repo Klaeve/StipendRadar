@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>StipendRadar - Din Kreative Veiviser</title>
+  <title>StipendRadar – Din Kreative Veiviser</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
   <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
@@ -22,10 +22,10 @@
     import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
     const firebaseConfig = {
-      apiKey: "AIzaSyAg16vmhe52Yw0nisg6HgqU-Xy5d3bAqSE",
+      apiKey: "AIzaSyAg16vmhe52Yw0nisg6HgqU-Xy5d3baQSE",
       authDomain: "stipendradar.firebaseapp.com",
       projectId: "stipendradar",
-      storageBucket: "stipendradar.firebasestorage.app",
+      storageBucket: "stipendradar.appspot.com",
       messagingSenderId: "607193479491",
       appId: "1:607193479491:web:ae82bbcf364e98d47717f6"
     };
@@ -36,137 +36,124 @@
     window.firestoreDB = {
       loadUserData: async () => {
         try {
-          const docRef = doc(db, "stipendradar", "user_data");
+          const docRef = doc(db, "users", "default_user");
           const docSnap = await getDoc(docRef);
           if (docSnap.exists()) {
             return docSnap.data();
+          } else {
+            const initialData = {
+              status: {
+                "TEFT-stipendet (Sparebanken Møre)": "Planlagt",
+                "NFI – Utvikling av kortfilm og dramaserier": "Planlagt",
+                "Fond for utøvende kunstnere (FFUK) – Prosjektstøtte": "Planlagt",
+                "Mediefondet Zefyr – Produksjons- og utviklingstilskudd": "Planlagt",
+                "Kulturrom – Tilskudd til teknisk utstyr": "Planlagt",
+                "Midtnorsk Filmsenter – Utviklingstilskudd": "Planlagt",
+                "Kulturdirektoratet – Musiker- og ensembleordningen": "Planlagt",
+                "Vestnorsk Filmsenter – Utvikling og produksjon": "Planlagt"
+              },
+              notes: {}
+            };
+            await setDoc(docRef, initialData);
+            return initialData;
           }
-          return null;
-        } catch (error) {
-          console.error("Error loading from Firestore:", error);
-          return null;
+        } catch (e) {
+          console.error("Error loading mock data:", e);
+          return { status: {}, notes: {} };
         }
       },
       saveUserData: async (data) => {
         try {
-          const docRef = doc(db, "stipendradar", "user_data");
+          const docRef = doc(db, "users", "default_user");
           await setDoc(docRef, data, { merge: true });
-        } catch (error) {
-          console.error("Error saving to Firestore:", error);
+        } catch (e) {
+          console.error("Error saving data:", e);
         }
       }
     };
-
-    window.dispatchEvent(new Event("firestore-ready"));
   </script>
 
   <script type="text/babel">
-    const { useState, useEffect, useMemo } = React;
-
     const INITIAL_GRANTS = [
       {
-        id: 'teft-mre',
-        title: 'TEFT-stipendet (Sparebanken Møre)',
-        category: 'Film & Kultur',
-        tags: ['Møre og Romsdal', 'Under 30'],
-        description: 'For unge talenter fra Møre og Romsdal innen kunst og kultur.',
-        deadline: '2027-03-01',
-        amount: 'Inntil 100 000 kr',
-        orgType: 'Privat',
-        url: 'https://sbm.no',
-        status: 'Planlagt',
-        notes: ''
+        id: "teft",
+        title: "TEFT-stipendet (Sparebanken Møre)",
+        category: "Film & Kultur",
+        orgType: "Privat",
+        description: "For unge talenter fra Møre og Romsdal innen kunst og kultur.",
+        deadline: "2027-03-01",
+        tags: ["Møre og Romsdal", "Under 30"],
+        url: "https://www.sbm.no/om-oss/samfunnsansvar/teft-stipend"
       },
       {
-        id: 'nfi-kortfilm',
-        title: 'NFI – Utvikling av kortfilm og dramaserier',
-        category: 'Film',
-        tags: ['AS', 'Film', 'Serieskaper'],
-        description: 'Støtte til utvikling av idé, manus og konsept for film og TV.',
-        deadline: '2027-04-15',
-        amount: 'Varierer',
-        orgType: 'AS',
-        url: 'https://nfi.no',
-        status: 'Planlagt',
-        notes: ''
+        id: "nfi-utvikling",
+        title: "NFI – Utvikling av kortfilm og dramaserier",
+        category: "Film",
+        orgType: "AS",
+        description: "Støtte til utvikling av idé, manus og konsept for film og TV.",
+        deadline: "2027-04-15",
+        tags: ["AS", "Film", "Serieskaper"],
+        url: "https://www.nfi.no/"
       },
       {
-        id: 'ffuk-prosjekt',
-        title: 'Fond for utøvende kunstnere (FFUK) – Prosjektstøtte',
-        category: 'Musikk',
-        tags: ['Musiker', 'Turné/Innspilling'],
-        description: 'Støtte til profesjonelle utøvende musikere for konsert- og plateprosjekter.',
-        deadline: '2027-03-20',
-        amount: 'Varierer',
-        orgType: 'Privat / ENK',
-        url: 'https://ffuk.no',
-        status: 'Planlagt',
-        notes: ''
+        id: "ffuk",
+        title: "Fond for utøvende kunstnere (FFUK) – Prosjektstøtte",
+        category: "Musikk",
+        orgType: "Privat / ENK",
+        description: "Støtte til profesjonelle utøvende musikere for konsert- og plateprosjekter.",
+        deadline: "2027-03-20",
+        tags: ["Musiker", "Turné/Innspilling"],
+        url: "https://ffuk.no/"
       },
       {
-        id: 'zefyr-utvikling',
-        title: 'Mediefondet Zefyr – Produksjons- og utviklingstilskudd',
-        category: 'Film',
-        tags: ['Vestland', 'AS', 'Spillefilm'],
-        description: 'Regionalt fondstilskudd for audiovisuelle produksjoner i Vestland.',
-        deadline: '2027-05-10',
-        amount: 'Varierer',
-        orgType: 'AS',
-        url: 'https://zefyr.no',
-        status: 'Planlagt',
-        notes: ''
+        id: "zefyr",
+        title: "Mediefondet Zefyr – Produksjons- og utviklingstilskudd",
+        category: "Film",
+        orgType: "AS",
+        description: "Regionalt fondstilskudd for audiovisuelle produksjoner i Vestland.",
+        deadline: "2027-05-10",
+        tags: ["Vestland", "AS", "Spillefilm"],
+        url: "https://zefyr.no/"
       },
       {
-        id: 'kulturrom-utstyr',
-        title: 'Kulturrom – Tilskudd til teknisk utstyr',
-        category: 'Musikk & Konsert',
-        tags: ['AS / Organisasjon', 'Lyd & Lys'],
-        description: 'Tilskudd til innkjøp av nødvendig teknisk utstyr for øving og fremføring.',
-        deadline: '2027-03-01',
-        amount: 'Inntil 300 000 kr',
-        orgType: 'AS / Organisasjon',
-        url: 'https://kulturrom.no',
-        status: 'Planlagt',
-        notes: ''
+        id: "kulturrom",
+        title: "Kulturrom – Tilskudd til teknisk utstyr",
+        category: "Musikk & Konsert",
+        orgType: "AS / Organisasjon",
+        description: "Tilskudd til innkjøp av nødvendig teknisk utstyr for øving og fremføring.",
+        deadline: "2027-03-01",
+        tags: ["AS / Organisasjon", "Lyd & Lys"],
+        url: "https://kulturrom.no/"
       },
       {
-        id: 'midtnorsk-utvikling',
-        title: 'Midtnorsk Filmsenter – Utviklingstilskudd',
-        category: 'Film',
-        tags: ['Møre og Romsdal', 'Privat / AS'],
-        description: 'Tilskudd til utvikling av dokumentar, kortfilm og dramaprosjekter i regionen.',
-        deadline: '2027-04-01',
-        amount: 'Varierer',
-        orgType: 'Privat / AS',
-        url: 'https://midtnorskfilm.no',
-        status: 'Planlagt',
-        notes: ''
+        id: "midtnorsk",
+        title: "Midtnorsk Filmsenter – Utviklingstilskudd",
+        category: "Film",
+        orgType: "AS / Dokumentar",
+        description: "Tilskudd til filmskapere og produsenter med tilhørighet til Trøndelag.",
+        deadline: "2027-04-01",
+        tags: ["Dokumentar", "Kortfilm"],
+        url: "https://midtnorskfilm.no/"
       },
       {
-        id: 'kulturdirektoratet-musikk',
-        title: 'Kulturdirektoratet – Musiker- og ensembleordningen',
-        category: 'Musikk',
-        tags: ['ENK / AS', 'Konsertvirksomhet'],
-        description: 'Støtte til helårs konsertvirksomhet og kunstnerisk utvikling for ensembler.',
-        deadline: '2027-06-02',
-        amount: 'Varierer',
-        orgType: 'ENK / AS',
-        url: 'https://kulturdirektoratet.no',
-        status: 'Planlagt',
-        notes: ''
+        id: "kulturraadet",
+        title: "Kulturdirektoratet – Musiker- og ensembleordningen",
+        category: "Musikk & Konsert",
+        orgType: "Organisasjon",
+        description: "Støtte til frie grupper og artister innen musikk.",
+        deadline: "2027-06-02",
+        tags: ["Musikk", "Ensemble"],
+        url: "https://www.kulturdirektoratet.no/"
       },
       {
-        id: 'vestnorsk-utvikling',
-        title: 'Vestnorsk Filmsenter – Utvikling og produksjon',
-        category: 'Film',
-        tags: ['Bergen', 'AS', 'Dokumentar'],
-        description: 'Tilskudd til filmskapere og produsenter med tilknytning til Vestland.',
-        deadline: '2027-05-15',
-        amount: 'Varierer',
-        orgType: 'AS',
-        url: 'https://vestnorskfilm.no',
-        status: 'Planlagt',
-        notes: ''
+        id: "vestnorsk",
+        title: "Vestnorsk Filmsenter – Utvikling og produksjon",
+        category: "Film",
+        orgType: "AS",
+        description: "Tilskudd til utvikling og produksjon av kortfilm og dokumentar.",
+        deadline: "2027-05-15",
+        tags: ["Kortfilm", "Dokumentar"],
+        url: "https://vestnorskfilm.no/"
       }
     ];
 
@@ -174,265 +161,195 @@
     const CATEGORIES = ['Alle', 'Film', 'Musikk', 'Tverrfaglig', 'Musikk & Konsert'];
 
     function App() {
-      const [grants, setGrants] = useState(INITIAL_GRANTS);
-      const [searchQuery, setSearchQuery] = useState('');
-      const [selectedCategory, setSelectedCategory] = useState('Alle');
-      const [activeTab, setActiveTab] = useState('deadlines');
-      const [selectedGrant, setSelectedGrant] = useState(null);
-      const [isSyncing, setIsSyncing] = useState(true);
+      const [grants, setGrants] = React.useState(INITIAL_GRANTS);
+      const [searchQuery, setSearchQuery] = React.useState('');
+      const [selectedCategory, setSelectedCategory] = React.useState('Alle');
+      const [activeTab, setActiveTab] = React.useState('Frister & Nedtelling');
+      const [userStatus, setUserStatus] = React.useState({});
+      const [userNotes, setUserNotes] = React.useState({});
+      const [selectedGrant, setSelectedGrant] = React.useState(null);
 
-      useEffect(() => {
-        let isMounted = true;
-
-        const initFirestoreData = async () => {
-          if (!window.firestoreDB) return;
-          setIsSyncing(true);
-          const savedData = await window.firestoreDB.loadUserData();
-          if (isMounted) {
-            if (savedData && savedData.grants) {
-              const merged = INITIAL_GRANTS.map(initial => {
-                const stored = savedData.grants.find(g => g.id === initial.id);
-                return stored ? { ...initial, status: stored.status, notes: stored.notes } : initial;
-              });
-              setGrants(merged);
-            } else {
-              await window.firestoreDB.saveUserData({
-                grants: INITIAL_GRANTS.map(({ id, status, notes }) => ({ id, status, notes }))
-              });
-            }
-            setIsSyncing(false);
-          }
-        };
-
-        if (window.firestoreDB) {
-          initFirestoreData();
-        } else {
-          window.addEventListener('firestore-ready', initFirestoreData);
+      React.useEffect(() => {
+        async function loadData() {
+          const data = await window.firestoreDB.loadUserData();
+          setUserStatus(data.status || {});
+          setUserNotes(data.notes || {});
         }
-
-        return () => {
-          isMounted = false;
-          window.removeEventListener('firestore-ready', initFirestoreData);
-        };
+        loadData();
       }, []);
 
-      useEffect(() => {
-        if (window.lucide) {
-          window.lucide.createIcons();
-        }
+      const updateStatus = (grantTitle, newStatus) => {
+        const updated = { ...userStatus, [grantTitle]: newStatus };
+        setUserStatus(updated);
+        window.firestoreDB.saveUserData({ status: updated, notes: userNotes });
+      };
+
+      const updateGrantNotes = (grantId, notes) => {
+        const updated = { ...userNotes, [grantId]: notes };
+        setUserNotes(updated);
+        window.firestoreDB.saveUserData({ status: userStatus, notes: updated });
+      };
+
+      const sortGrantsByDate = () => {
+        const sorted = [...grants].sort((a, b) => new Date(a.deadline) - new Date(b.deadline));
+        setGrants(sorted);
+      };
+
+      const filteredGrants = grants.filter(grant => {
+        const matchesSearch = grant.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                              grant.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                              grant.tags.some(t => t.toLowerCase().includes(searchQuery.toLowerCase()));
+        const matchesCategory = selectedCategory === 'Alle' || grant.category === selectedCategory;
+        return matchesSearch && matchesCategory;
       });
 
-      const persistToFirestore = async (updatedGrants) => {
-        if (!window.firestoreDB) return;
-        setIsSyncing(true);
-        const payload = updatedGrants.map(({ id, status, notes }) => ({ id, status, notes }));
-        await window.firestoreDB.saveUserData({ grants: payload });
-        setIsSyncing(false);
+      const stats = {
+        planned: Object.values(userStatus).filter(s => s === 'Planlagt').length,
+        sent: Object.values(userStatus).filter(s => s === 'Sendt').length,
+        approved: Object.values(userStatus).filter(s => s === 'Innvilget').length
       };
-
-      const updateGrantStatus = (id, newStatus) => {
-        const updated = grants.map(g => g.id === id ? { ...g, status: newStatus } : g);
-        setGrants(updated);
-        if (selectedGrant && selectedGrant.id === id) {
-          setSelectedGrant({ ...selectedGrant, status: newStatus });
-        }
-        persistToFirestore(updated);
-      };
-
-      const updateGrantNotes = (id, newNotes) => {
-        const updated = grants.map(g => g.id === id ? { ...g, notes: newNotes } : g);
-        setGrants(updated);
-        if (selectedGrant && selectedGrant.id === id) {
-          setSelectedGrant({ ...selectedGrant, notes: newNotes });
-        }
-        persistToFirestore(updated);
-      };
-
-      const getDaysRemaining = (deadlineStr) => {
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        const target = new Date(deadlineStr);
-        const diffTime = target - today;
-        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-        return diffDays;
-      };
-
-      const filteredGrants = useMemo(() => {
-        return grants.filter(g => {
-          const matchesSearch =
-            g.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            g.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            g.tags.some(t => t.toLowerCase().includes(searchQuery.toLowerCase()));
-
-          const matchesCategory =
-            selectedCategory === 'Alle' ||
-            g.category.toLowerCase().includes(selectedCategory.toLowerCase()) ||
-            (selectedCategory === 'Tverrfaglig' && g.category === 'Film & Kultur');
-
-          return matchesSearch && matchesCategory;
-        });
-      }, [grants, searchQuery, selectedCategory]);
-
-      const stats = useMemo(() => {
-        return {
-          planned: grants.filter(g => g.status === 'Planlagt' || g.status === 'Under arbeid').length,
-          sent: grants.filter(g => g.status === 'Sendt').length,
-          approved: grants.filter(g => g.status === 'Innvilget').length
-        };
-      }, [grants]);
 
       return (
-        <div className="max-w-6xl mx-auto px-4 pt-8">
-          {/* Header */}
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="flex items-start gap-4">
-              <div className="bg-indigo-50 p-3 rounded-xl text-indigo-600">
-                <i data-lucide="compass" className="w-7 h-7"></i>
+        <div className="max-w-4xl mx-auto px-4 pt-8">
+          <header className="mb-8 bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 bg-indigo-50 rounded-xl flex items-center justify-center text-indigo-600 font-bold text-xl">
+                <i data-lucide="compass"></i>
               </div>
               <div>
-                <div className="flex items-center gap-3">
-                  <h1 className="text-2xl font-bold text-slate-900">StipendRadar</h1>
-                  <span className={`text-xs px-2.5 py-0.5 rounded-full font-medium ${isSyncing ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700'}`}>
-                    {isSyncing ? 'Synkroniserer...' : 'Sky-synkronisert'}
-                  </span>
-                </div>
-                <p className="text-slate-500 text-sm mt-1">
-                  Skreddersydd oversikt for skapere i Bergen & Molde (Film, Musikk & AS)
-                </p>
+                <h1 className="text-2xl font-bold flex items-center gap-2">
+                  StipendRadar
+                  <span className="text-xs bg-teal-50 text-teal-700 px-2 py-0.5 rounded-full font-medium border border-teal-200">Sky-synkronisert</span>
+                </h1>
+                <p className="text-slate-500 text-sm">Skreddersydd oversikt for skapere i Bergen & Molde (Film, Musikk & AS)</p>
               </div>
             </div>
+          </header>
 
-            <div className="flex gap-3">
-              <div className="bg-slate-50 border border-slate-200/70 rounded-xl px-5 py-3 text-center min-w-[90px]">
-                <div className="text-xl font-bold text-slate-800">{stats.planned}</div>
-                <div className="text-xs text-slate-500 font-medium">Planlagt</div>
-              </div>
-              <div className="bg-slate-50 border border-slate-200/70 rounded-xl px-5 py-3 text-center min-w-[90px]">
-                <div className="text-xl font-bold text-indigo-600">{stats.sent}</div>
-                <div className="text-xs text-slate-500 font-medium">Sendt</div>
-              </div>
-              <div className="bg-slate-50 border border-slate-200/70 rounded-xl px-5 py-3 text-center min-w-[90px]">
-                <div className="text-xl font-bold text-emerald-600">{stats.approved}</div>
-                <div className="text-xs text-slate-500 font-medium">Innvilget</div>
-              </div>
+          <section className="grid grid-cols-3 gap-4 mb-8">
+            <div className="bg-white p-4 rounded-xl border border-slate-100 text-center shadow-xs">
+              <div className="text-2xl font-bold text-slate-800">{stats.planned}</div>
+              <div className="text-xs text-slate-500 uppercase tracking-wider font-semibold mt-1">Planlagt</div>
             </div>
-          </div>
+            <div className="bg-white p-4 rounded-xl border border-slate-100 text-center shadow-xs">
+              <div className="text-2xl font-bold text-slate-800">{stats.sent}</div>
+              <div className="text-xs text-slate-500 uppercase tracking-wider font-semibold mt-1">Sendt</div>
+            </div>
+            <div className="bg-white p-4 rounded-xl border border-slate-100 text-center shadow-xs">
+              <div className="text-2xl font-bold text-slate-800">{stats.approved}</div>
+              <div className="text-xs text-slate-500 uppercase tracking-wider font-semibold mt-1">Innvilget</div>
+            </div>
+          </section>
 
-          {/* Navigation Tabs */}
-          <div className="flex gap-6 border-b border-slate-200 mb-6 px-2">
+          <div className="flex border-b border-slate-200 mb-6">
             <button
-              onClick={() => setActiveTab('deadlines')}
-              className={`pb-3 text-sm font-semibold flex items-center gap-2 border-b-2 transition-colors ${
-                activeTab === 'deadlines'
-                  ? 'border-indigo-600 text-indigo-600'
-                  : 'border-transparent text-slate-500 hover:text-slate-800'
-              }`}
+              onClick={() => setActiveTab('Frister & Nedtelling')}
+              className={`pb-3 px-4 font-semibold text-sm transition-colors flex items-center gap-2 ${activeTab === 'Frister & Nedtelling' ? 'border-b-2 border-indigo-600 text-indigo-600' : 'text-slate-400 hover:text-slate-600'}`}
             >
               <i data-lucide="calendar" className="w-4 h-4"></i>
               Frister & Nedtelling
             </button>
             <button
-              onClick={() => setActiveTab('applications')}
-              className={`pb-3 text-sm font-semibold flex items-center gap-2 border-b-2 transition-colors ${
-                activeTab === 'applications'
-                  ? 'border-indigo-600 text-indigo-600'
-                  : 'border-transparent text-slate-500 hover:text-slate-800'
-              }`}
+              onClick={() => setActiveTab('Mine Søknader')}
+              className={`pb-3 px-4 font-semibold text-sm transition-colors flex items-center gap-2 ${activeTab === 'Mine Søknader' ? 'border-b-2 border-indigo-600 text-indigo-600' : 'text-slate-400 hover:text-slate-600'}`}
             >
-              <i data-lucide="folder-check" className="w-4 h-4"></i>
+              <i data-lucide="folder-kanban" className="w-4 h-4"></i>
               Mine Søknader
             </button>
           </div>
 
-          {activeTab === 'deadlines' ? (
-            <>
-              {/* Search & Filter */}
-              <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 mb-6 flex flex-col md:flex-row gap-4 justify-between">
-                <div className="relative flex-1">
-                  <i data-lucide="search" className="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+          {activeTab === 'Frister & Nedtelling' ? (
+            <div>
+              <div className="bg-white p-4 rounded-xl border border-slate-100 shadow-xs mb-6 space-y-4">
+                <div className="relative">
                   <input
                     type="text"
                     placeholder="Søk i ordninger, steder eller merkelapper..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+                    className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                   />
+                  <i data-lucide="search" className="absolute left-3 top-3 w-4 h-4 text-slate-400"></i>
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  {CATEGORIES.map(cat => (
-                    <button
-                      key={cat}
-                      onClick={() => setSelectedCategory(cat)}
-                      className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors ${
-                        selectedCategory === cat
-                          ? 'bg-indigo-600 text-white'
-                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70'
-                      }`}
-                    >
-                      {cat}
-                    </button>
-                  ))}
+
+                <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap gap-2">
+                    {CATEGORIES.map(cat => (
+                      <button
+                        key={cat}
+                        onClick={() => setSelectedCategory(cat)}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${selectedCategory === cat ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+                      >
+                        {cat}
+                      </button>
+                    ))}
+                  </div>
+                  <button
+                    onClick={sortGrantsByDate}
+                    className="px-4 py-2 bg-indigo-50 text-indigo-700 rounded-lg text-xs font-semibold hover:bg-indigo-100 flex items-center gap-1.5 transition-colors"
+                  >
+                    <i data-lucide="arrow-down-up" className="w-3.5 h-3.5"></i>
+                    Sorter etter frist
+                  </button>
                 </div>
               </div>
 
-              {/* Grants Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div id="grants-container" className="space-y-4">
                 {filteredGrants.map(grant => {
-                  const daysLeft = getDaysRemaining(grant.deadline);
+                  const status = userStatus[grant.title] || 'Planlagt';
+                  const deadlineDate = new Date(grant.deadline);
+                  const today = new Date();
+                  const diffTime = deadlineDate - today;
+                  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
                   return (
-                    <div
-                      key={grant.id}
-                      className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 flex flex-col justify-between hover:border-indigo-200 transition-all"
-                    >
+                    <div key={grant.id} className="bg-white p-6 rounded-xl border border-slate-100 shadow-xs flex flex-col justify-between hover:border-slate-200 transition-all gap-4">
                       <div>
-                        <div className="flex justify-between items-start mb-3">
-                          <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-600">
-                            {grant.category}
-                          </span>
-                          <span className="text-xs font-medium text-slate-400">
-                            {grant.orgType}
-                          </span>
+                        <div className="flex items-start justify-between gap-4 mb-2">
+                          <div>
+                            <div className="flex items-center gap-2 mb-1">
+                              <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 bg-slate-100 text-slate-600 rounded-md">{grant.category}</span>
+                              <span className="text-[10px] font-semibold px-2 py-0.5 bg-slate-50 text-slate-500 rounded-md border border-slate-200">{grant.orgType}</span>
+                            </div>
+                            <h3 className="text-lg font-bold text-slate-900">{grant.title}</h3>
+                          </div>
+                          <select
+                            value={status}
+                            onChange={(e) => updateStatus(grant.title, e.target.value)}
+                            className="text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                          >
+                            {STATUS_OPTIONS.map(opt => (
+                              <option key={opt} value={opt}>{opt}</option>
+                            ))}
+                          </select>
                         </div>
-                        <h3 className="text-lg font-bold text-slate-900 mb-1.5">{grant.title}</h3>
-                        <p className="text-sm text-slate-500 mb-4 leading-relaxed">{grant.description}</p>
-                        <div className="flex flex-wrap gap-1.5 mb-6">
-                          {grant.tags.map(tag => (
-                            <span
-                              key={tag}
-                              className="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md font-medium"
-                            >
-                              {tag}
-                            </span>
+                        <p className="text-sm text-slate-600 mb-4">{grant.description}</p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {grant.tags.map(t => (
+                            <span key={t} className="text-[11px] bg-slate-50 text-slate-500 px-2 py-0.5 rounded-md border border-slate-100">{t}</span>
                           ))}
                         </div>
                       </div>
 
-                      <div>
-                        <div className="flex justify-between items-end border-t border-slate-100 pt-4 mb-4">
-                          <div>
-                            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">FRIST</div>
-                            <div className="text-sm font-bold text-slate-800">{grant.deadline}</div>
-                          </div>
-                          <div className="text-right">
-                            <div className="text-[11px] font-medium text-slate-400">Nedtelling</div>
-                            <div className="text-sm font-bold text-slate-700">
-                              {daysLeft > 0 ? `${daysLeft} dager igjen` : 'Frist utløpt'}
-                            </div>
-                          </div>
+                      <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
+                        <div>
+                          <span className="font-semibold text-slate-400 block uppercase tracking-wider text-[10px]">Frist</span>
+                          <span className="font-bold text-slate-800">{grant.deadline}</span>
+                          <span className="ml-2 text-rose-600 font-semibold">({diffDays} dager igjen)</span>
                         </div>
-
-                        <div className="flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-2">
                           <button
                             onClick={() => setSelectedGrant(grant)}
-                            className="flex-1 py-2.5 px-4 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+                            className="px-3 py-1.5 text-slate-600 hover:bg-slate-50 rounded-lg font-semibold transition-colors flex items-center gap-1"
                           >
-                            Administrer status ({grant.status})
+                            <i data-lucide="notepad-text" className="w-3.5 h-3.5"></i>
+                            Notater
                           </button>
                           <a
                             href={grant.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors"
+                            className="px-4 py-2 bg-indigo-600 text-white rounded-lg font-semibold hover:bg-indigo-700 transition-colors flex items-center gap-1.5"
                           >
                             Sjekk portal
                             <i data-lucide="external-link" className="w-3.5 h-3.5"></i>
@@ -443,106 +360,60 @@
                   );
                 })}
               </div>
-            </>
+            </div>
           ) : (
-            /* Mine Søknader View */
-            <div className="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
-              <div className="divide-y divide-slate-100">
-                {grants.map(grant => (
-                  <div key={grant.id} className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div>
-                      <div className="flex items-center gap-2.5 mb-1">
-                        <span className="font-bold text-slate-900">{grant.title}</span>
-                        <span className="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">
-                          {grant.deadline}
-                        </span>
+            <div className="space-y-4">
+              {INITIAL_GRANTS.filter(g => userStatus[g.title] && userStatus[g.title] !== 'Planlagt').map(grant => {
+                const status = userStatus[grant.title];
+                const notes = userNotes[grant.id] || '';
+                return (
+                  <div key={grant.id} className="bg-white p-6 rounded-xl border border-slate-100 shadow-xs flex flex-col gap-4">
+                    <div className="flex items-start justify-between gap-4">
+                      <div>
+                        <span className="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md">{status}</span>
+                        <h3 className="text-lg font-bold text-slate-900 mt-1">{grant.title}</h3>
                       </div>
-                      <p className="text-xs text-slate-500">
-                        {grant.notes ? `Notat: ${grant.notes}` : 'Ingen prosjektnotater lagt til ennå.'}
-                      </p>
+                      <span className="text-xs font-semibold text-slate-400">{grant.deadline}</span>
                     </div>
-                    <div className="flex items-center gap-3">
-                      <select
-                        value={grant.status}
-                        onChange={(e) => updateGrantStatus(grant.id, e.target.value)}
-                        className="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-700 focus:outline-none focus:border-indigo-500"
-                      >
-                        {STATUS_OPTIONS.map(opt => (
-                          <option key={opt} value={opt}>{opt}</option>
-                        ))}
-                      </select>
-                      <button
-                        onClick={() => setSelectedGrant(grant)}
-                        className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 px-3 py-2"
-                      >
-                        Rediger notat
-                      </button>
+
+                    <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                      <div className="text-xs font-semibold text-slate-500 mb-2">Dine notater:</div>
+                      <textarea
+                        rows="3"
+                        placeholder="Hvilket prosjekt søker du for? (f.eks. Pilot-budsjett, album...)"
+                        value={notes}
+                        onChange={(e) => updateGrantNotes(grant.id, e.target.value)}
+                        className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      />
                     </div>
                   </div>
-                ))}
-              </div>
+                );
+              })}
             </div>
           )}
 
-          {/* Modal for Status & Notes */}
           {selectedGrant && (
             <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-              <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
-                <div className="flex justify-between items-start mb-4">
-                  <h3 className="text-lg font-bold text-slate-900 pr-4">{selectedGrant.title}</h3>
-                  <button
-                    onClick={() => setSelectedGrant(null)}
-                    className="text-slate-400 hover:text-slate-600"
-                  >
+              <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-100 space-y-4">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+                  <h3 className="font-bold text-lg text-slate-900">Notater for: {selectedGrant.title}</h3>
+                  <button onClick={() => setSelectedGrant(null)} className="text-slate-400 hover:text-slate-600">
                     <i data-lucide="x" className="w-5 h-5"></i>
                   </button>
                 </div>
-
-                <div className="mb-4">
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-                    Søknadsstatus
-                  </label>
-                  <div className="grid grid-cols-2 gap-2">
-                    {STATUS_OPTIONS.map(status => (
-                      <button
-                        key={status}
-                        onClick={() => updateGrantStatus(selectedGrant.id, status)}
-                        className={`py-2 px-3 rounded-xl text-xs font-semibold border text-left transition-colors ${
-                          selectedGrant.status === status
-                            ? 'bg-indigo-50 border-indigo-600 text-indigo-700'
-                            : 'border-slate-200 text-slate-600 hover:bg-slate-50'
-                        }`}
-                      >
-                        {status}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="mb-6">
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-                    Prosjektnotater
-                  </label>
-                  <textarea
-                    rows="3"
-                    placeholder="Hvilket prosjekt søker du for? (f.eks. Pilot-budsjett, album...)"
-                    value={selectedGrant.notes || ''}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      updateGrantNotes(selectedGrant.id, val);
-                    }}
-                    className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500"
-                  />
-                </div>
-
-                <div className="flex justify-end gap-2">
-                  <button
-                    onClick={() => setSelectedGrant(null)}
-                    className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition-colors"
-                  >
-                    Ferdig
-                  </button>
-                </div>
+                <textarea
+                  rows="5"
+                  placeholder="Skriv inn detaljer eller oppdateringer om søknaden her..."
+                  value={userNotes[selectedGrant.id] || ''}
+                  onChange={(e) => updateGrantNotes(selectedGrant.id, e.target.value)}
+                  className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+                <button
+                  onClick={() => setSelectedGrant(null)}
+                  className="w-full py-2.5 bg-indigo-600 text-white rounded-xl font-semibold hover:bg-indigo-700 transition-colors text-sm"
+                >
+                  Ferdig
+                </button>
               </div>
             </div>
           )}
@@ -552,25 +423,12 @@
 
     const root = ReactDOM.createRoot(document.getElementById('root'));
     root.render(<App />);
+
     setTimeout(() => {
       if (window.lucide) {
         window.lucide.createIcons();
       }
     }, 100);
-    // Funksjon for å sortere tilskudd// Legg til denne i skript-delen din
-function sortGrantsByDate() {
-  const container = document.getElementById('grants-container'); // Juster ID etter din HTML
-  const items = Array.from(container.children);
-
-  items.sort((a, b) => {
-    const dateA = new Date(a.dataset.deadline); // Sørg for at elementene har en data-deadline attributt
-    const dateB = new Date(b.dataset.deadline);
-    return dateA - dateB;
-  });
-
-  items.forEach(item => container.appendChild(item));
-}
-
   </script>
 </body>
 </html>
