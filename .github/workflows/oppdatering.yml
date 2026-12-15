@@ -5,12 +5,17 @@ on:
     - cron: '0 8 * * 1'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   update:
     runs-on: ubuntu-latest
     steps:
       - name: Hent Arkiv
         uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.ACTIONS_TOKEN || secrets.GITHUB_TOKEN }}
 
       - name: Sett opp Python
         uses: actions/setup-python@v4
@@ -29,18 +34,15 @@ jobs:
         run: python oppdatering.py
 
       - name: Commit og Push Endringer
-        env:
-          GH_TOKEN: ${{ secrets.ACTIONS_TOKEN }}
         run: |
+          rm -f serviceAccountKey.json
           git config --global user.name "GitHub Action"
           git config --global user.email "action@github.com"
-          git checkout main
-          git pull origin main --rebase
           git add -A
           if git diff --staged --quiet; then
             echo "Ingen endringer å committe, fortsetter."
-            exit 0
           else
             git commit -m "Automatisk oppdatering av filer"
-            git push origin main --force
+            git pull origin main --rebase
+            git push origin main
           fi
