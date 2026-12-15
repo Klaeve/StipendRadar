@@ -17,6 +17,9 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Installer avhengigheter
+        run: pip install requests
+
       - name: Oppdater Data
         run: python oppdatering.py
 
