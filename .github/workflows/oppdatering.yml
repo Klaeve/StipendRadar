@@ -37,4 +37,4 @@ jobs:
           git checkout main
           git pull origin main --rebase
           git add -A
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Automatisk oppdatering av filer" && git push https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git main)
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Automatisk oppdatering av filer" && git push --force https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git main)
