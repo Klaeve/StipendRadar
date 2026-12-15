@@ -20,7 +20,7 @@ jobs:
       - name: Opprett Nøkkelfil
         env:
           FIREBASE_KEY: ${{ secrets.FIREBASE_SA_JSON }}
-        run: printf "%s" "$FIREBASE_KEY" | sed 's/^\xEF\xBB\xBF//' > serviceAccountKey.json
+        run: printf '%s' "$FIREBASE_KEY" > serviceAccountKey.json
 
       - name: Installer Avhengigheter
         run: python -m pip install requests beautifulsoup4 firebase-admin
