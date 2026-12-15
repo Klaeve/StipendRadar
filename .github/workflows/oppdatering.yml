@@ -34,7 +34,8 @@ jobs:
         run: |
           git config --global user.name "GitHub Action"
           git config --global user.email "action@github.com"
-          git fetch origin main
+          git checkout main
           git reset --hard origin/main
           git add -A
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Automatisk oppdatering av filer" && git push https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git main --force)
+          git commit -m "Automatisk oppdatering av filer"
+          git push origin main --force
