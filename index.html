@@ -32,7 +32,6 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    // Irrelevante nøkler som skal renses ut fra gammel Firebase-lagring
     const REMOVED_LEGACY_TITLES = [
       "Midtnorsk Filmsenter – Utviklingstilskudd"
     ];
@@ -91,7 +90,6 @@
   </script>
 
   <script type="text/babel">
-    // Stabil SVG-ikonkomponent som unngår DOM-krasj i React ved fanebytte
     function Icon({ name, className = "w-4 h-4" }) {
       const icons = {
         compass: (
@@ -163,7 +161,6 @@
       return icons[name] || null;
     }
 
-    // Kun relevante ordninger for Nasjonalt, Bergen/Vestland og Møre og Romsdal (2027-årshjul)
     const INITIAL_GRANTS = [
       {
         id: "fritt-ord-jan",
@@ -171,9 +168,9 @@
         category: "Kultur & Tverrfaglig",
         region: "Nasjonalt",
         orgType: "Privat / ENK / AS",
-        description: "Støtte til dokumentarfilm, samfunnsaktuelle kulturprosjekter, formidling og debatt/arrangementer (søknader over og under 100 000 kr har ca. 6 faste møter i året).",
+        description: "Støtte til dokumentarfilm, samfunnsaktuelle kulturprosjekter, formidling og debatt/arrangementer.",
         deadline: "2027-01-15",
-        cycleNote: "Flere runder årlig (jan, mar, mai, aug, sep, nov)",
+        cycleNote: "Flere runder årlig",
         tags: ["Nasjonalt", "Dokumentar", "Kulturformidling"],
         url: "https://frittord.no/nb/sok-stotte"
       },
@@ -183,9 +180,9 @@
         category: "Musikk",
         region: "Nasjonalt",
         orgType: "Privat / ENK / AS",
-        description: "Støtte til profesjonelle utøvende musikere for konsertvirksomhet, turné, fonograminnspilling og reise/etterutdanning.",
+        description: "Støtte til profesjonelle utøvende musikere for konsertvirksomhet, turné og fonograminnspilling.",
         deadline: "2027-01-20",
-        cycleNote: "Faste utvalg gjennom året (vinter, vår, høst)",
+        cycleNote: "Faste utvalg gjennom året",
         tags: ["Musiker", "Turné", "Innspilling"],
         url: "https://www.ffuk.no/sok-stotte.329200.no.html"
       },
@@ -197,7 +194,7 @@
         orgType: "ENK / AS / Organisasjon",
         description: "Tilskudd til profesjonelle kunst- og kulturprosjekter, konserter, festivaler og kulturtiltak i Bergen.",
         deadline: "2027-02-01",
-        cycleNote: "Hovedfrist vår (ofte 1. feb) + høstfrist",
+        cycleNote: "Hovedfrist vår",
         tags: ["Bergen", "Konsert", "Kulturprosjekt"],
         url: "https://www.bergen.kommune.no/innbyggerhjelpen/kultur-idrett-og-fritid/kultur/tilskudd-og-stipend"
       },
@@ -209,7 +206,7 @@
         orgType: "Privat / ENK / AS",
         description: "Prosjektstøtte til produksjon og formidling av lydopptak, musikkvideo, kortfilm, dokumentarfilm og scenekunst.",
         deadline: "2027-02-02",
-        cycleNote: "Årlig hovedfrist tidlig februar + løpende turné/markedsføring",
+        cycleNote: "Årlig hovedfrist tidlig februar",
         tags: ["Kortfilm", "Dokumentar", "Musikkinnspilling"],
         url: "https://www.kulturdirektoratet.no/fond-for-lyd-og-bilde"
       },
@@ -221,7 +218,7 @@
         orgType: "AS",
         description: "Regionalt fondstilskudd for spillefilm, dokumentar, dramaserier og spill i både Vestland og Møre og Romsdal.",
         deadline: "2027-02-10",
-        cycleNote: "3–4 søknadsrunder i året (vinter, vår, høst)",
+        cycleNote: "3–4 søknadsrunder i året",
         tags: ["Vestland", "Møre og Romsdal", "AS", "Film & Serie"],
         url: "https://zefyr.no/"
       },
@@ -233,7 +230,7 @@
         orgType: "AS",
         description: "Tilskudd til utvikling og produksjon av kortfilm, dokumentar og dramaserier for filmskapere i Vestland og Møre og Romsdal.",
         deadline: "2027-02-15",
-        cycleNote: " ca. 4 runder årlig (feb, mai, sep, nov)",
+        cycleNote: "Flere runder årlig",
         tags: ["Bergen/Vestland", "Møre og Romsdal", "Kortfilm", "Dokumentar"],
         url: "https://vestnorskfilm.no/"
       },
@@ -245,8 +242,8 @@
         orgType: "Privat / Kunstner",
         description: "Stipend for profesjonelle kunstnere og kulturarbeidere bosatt eller med virke i Bergen.",
         deadline: "2027-02-15",
-        cycleNote: "Årlig vårfrist (februar/mars)",
-        tags: ["Bergen", "Kunstnerstipend", " Musikk & Film"],
+        cycleNote: "Årlig vårfrist",
+        tags: ["Bergen", "Kunstnerstipend", "Musikk & Film"],
         url: "https://www.bergen.kommune.no/innbyggerhjelpen/kultur-idrett-og-fritid/kultur/tilskudd-og-stipend"
       },
       {
@@ -269,7 +266,7 @@
         orgType: "Privat / Organisasjon",
         description: "Talentstipend innen kultur/musikk/kunst og prosjektmidler med tilknytning til Møre og Romsdal.",
         deadline: "2027-03-01",
-        cycleNote: "Årlig vårutlysning (sjekk portal for eksakt dato)",
+        cycleNote: "Årlig vårutlysning",
         tags: ["Møre og Romsdal", "Talentstipend", "Kultur"],
         url: "https://www.sbm.no/samfunnsengasjement"
       },
@@ -281,7 +278,7 @@
         orgType: "Privat / ENK / AS / Org",
         description: "Stipend og tilskudd til regionale kunst- og kulturprosjekt, festivaler og formidling i Møre og Romsdal.",
         deadline: "2027-03-01",
-        cycleNote: "Vårfrist (feb/mars) + høstordninger",
+        cycleNote: "Vårfrist + høstordninger",
         tags: ["Møre og Romsdal", "Fylkeskommune", "Prosjektstøtte"],
         url: "https://mrfylke.no/tilskot-og-stipend"
       },
@@ -293,7 +290,7 @@
         orgType: "ENK / AS / Organisasjon",
         description: "Tilskudd til konsertserier, helårsarrangører og musikkfestivaler over hele landet.",
         deadline: "2027-03-02",
-        cycleNote: "Faste hovedfrister mars og september/desember",
+        cycleNote: "Faste hovedfrister mars og høst",
         tags: ["Konsertarrangør", "Festival", "Musikk"],
         url: "https://www.kulturdirektoratet.no/stotteordninger"
       },
@@ -305,7 +302,7 @@
         orgType: "ENK / AS / Organisasjon",
         description: "Støtte til konsertvirksomhet, turneer for musikere/ensembler samt innspilling og publisering av musikk.",
         deadline: "2027-03-02",
-        cycleNote: "Faste frister mars, september og desember",
+        cycleNote: "Faste frister gjennom året",
         tags: ["Musiker", "Ensemble", "Turné", "Utgivelse"],
         url: "https://www.kulturdirektoratet.no/stotteordninger"
       },
@@ -365,5 +362,671 @@
         orgType: "AS",
         description: "Tilskudd til utvikling og produksjon av dokumentar og kortfilm i Vestland og Møre og Romsdal.",
         deadline: "2027-05-15",
-        cycleNote: "Vårrunde (følges av høstrunde i sep/nov)",
-        tags: ["Bergen/Vestland", "Møre og Romsdal", "Kortfilm", "Dokument
+        cycleNote: "Vårrunde",
+        tags: ["Bergen/Vestland", "Møre og Romsdal", "Kortfilm", "Dokumentar"],
+        url: "https://vestnorskfilm.no/"
+      },
+      {
+        id: "kulturrom-host",
+        title: "Kulturrom – Tilskudd til teknisk utstyr og lokaler (Høst)",
+        category: "Konsert & Arrangør",
+        region: "Nasjonalt",
+        orgType: "AS / Organisasjon",
+        description: "Høstens hovedrunde for tilskudd til teknisk utstyr og akustikk/lokaler.",
+        deadline: "2027-09-01",
+        cycleNote: "Fast høstfrist 1. september",
+        tags: ["Lyd & Lys", "Konsert", "Utstyr"],
+        url: "https://kulturrom.no/"
+      },
+      {
+        id: "kdir-host",
+        title: "Kulturdirektoratet – Musiker-, ensemble- og arrangørstøtte (Høst)",
+        category: "Musikk",
+        region: "Nasjonalt",
+        orgType: "ENK / AS / Organisasjon",
+        description: "Høstens hovedrunde for konserter, turnévirksomhet, ensembler, festivaler og musikkpublisering.",
+        deadline: "2027-09-01",
+        cycleNote: "Fast høstfrist tidlig september",
+        tags: ["Musikk", "Konsertarrangør", "Turné"],
+        url: "https://www.kulturdirektoratet.no/stotteordninger"
+      },
+      {
+        id: "bergen-tiltak-host",
+        title: "Bergen kommune & Vestland fylkeskommune – Kulturtiltak (Høst)",
+        category: "Konsert & Arrangør",
+        region: "Bergen & Vestland",
+        orgType: "ENK / AS / Organisasjon",
+        description: "Høstrunde for tilskudd til konserter, kunst- og kulturprosjekter og regionale arrangementer.",
+        deadline: "2027-09-01",
+        cycleNote: "Høstfrist i september",
+        tags: ["Bergen", "Vestland", "Konsert", "Kultur"],
+        url: "https://www.vestlandfylke.no/kultur-idrett-og-fritid/tilskot-prisar-og-stipend/"
+      },
+      {
+        id: "vestnorsk-host",
+        title: "Vestnorsk Filmsenter & Mediefondet Zefyr – Høstrunde",
+        category: "Film",
+        region: "Vestland & Møre og Romsdal",
+        orgType: "AS",
+        description: "Høstens søknadsrunde for utvikling og produksjon av kortfilm, dokumentar, spillefilm og serier.",
+        deadline: "2027-09-15",
+        cycleNote: "Høstrunde",
+        tags: ["Vestland", "Møre og Romsdal", "AS", "Film"],
+        url: "https://vestnorskfilm.no/"
+      },
+      {
+        id: "ffuk-host",
+        title: "Fond for utøvende kunstnere (FFUK) & Vederlagsfondene (Høst)",
+        category: "Musikk",
+        region: "Nasjonalt",
+        orgType: "Privat / ENK / AS",
+        description: "Høstfrister for utøvende musikere, komponister og tekstforfattere.",
+        deadline: "2027-09-20",
+        cycleNote: "Høstfrist",
+        tags: ["Musikk", "Komposisjon", "Konsert"],
+        url: "https://www.ffuk.no/sok-stotte.329200.no.html"
+      }
+    ];
+
+    const STATUS_OPTIONS = ['Planlagt', 'Under arbeid', 'Sendt', 'Innvilget', 'Avslag'];
+    const CATEGORIES = ['Alle', 'Film', 'Musikk', 'Konsert & Arrangør', 'Kultur & Tverrfaglig'];
+    const REGIONS = ['Alle regioner', 'Nasjonalt', 'Bergen & Vestland', 'Møre og Romsdal'];
+
+    const MONTH_NAMES = [
+      'Januar', 'Februar', 'Mars', 'April', 'Mai', 'Juni',
+      'Juli', 'August', 'September', 'Oktober', 'November', 'Desember'
+    ];
+
+    function App() {
+      const [customGrants, setCustomGrants] = React.useState([]);
+      const [customDeadlines, setCustomDeadlines] = React.useState({});
+      const [searchQuery, setSearchQuery] = React.useState('');
+      const [selectedCategory, setSelectedCategory] = React.useState('Alle');
+      const [selectedRegion, setSelectedRegion] = React.useState('Alle regioner');
+      const [activeTab, setActiveTab] = React.useState('Frister & Årshjul 2027');
+      const [userStatus, setUserStatus] = React.useState({});
+      const [userNotes, setUserNotes] = React.useState({});
+      const [selectedGrant, setSelectedGrant] = React.useState(null);
+      const [editingDeadlineId, setEditingDeadlineId] = React.useState(null);
+      const [showAddModal, setShowAddModal] = React.useState(false);
+
+      const [newGrant, setNewGrant] = React.useState({
+        title: '',
+        category: 'Musikk',
+        region: 'Nasjonalt',
+        orgType: 'ENK / AS',
+        description: '',
+        deadline: '2027-04-01',
+        url: 'https://'
+      });
+
+      React.useEffect(() => {
+        async function loadData() {
+          const data = await window.firestoreDB.loadUserData();
+          setUserStatus(data.status || {});
+          setUserNotes(data.notes || {});
+          setCustomDeadlines(data.customDeadlines || {});
+          setCustomGrants(data.customGrants || []);
+        }
+        loadData();
+      }, []);
+
+      const allGrants = React.useMemo(() => {
+        const merged = [...INITIAL_GRANTS, ...customGrants].map(g => ({
+          ...g,
+          deadline: customDeadlines[g.id] || g.deadline
+        }));
+        return merged.sort((a, b) => new Date(a.deadline) - new Date(b.deadline));
+      }, [customGrants, customDeadlines]);
+
+      const getGrantStatus = (grant) => {
+        return userStatus[grant.id] || userStatus[grant.title] || 'Planlagt';
+      };
+
+      const updateStatus = (grant, newStatus) => {
+        const updated = { ...userStatus, [grant.id]: newStatus, [grant.title]: newStatus };
+        setUserStatus(updated);
+        window.firestoreDB.saveUserData({ status: updated });
+      };
+
+      const updateGrantNotes = (grantId, notes) => {
+        const updated = { ...userNotes, [grantId]: notes };
+        setUserNotes(updated);
+        window.firestoreDB.saveUserData({ notes: updated });
+      };
+
+      const updateDeadline = (grantId, newDate) => {
+        if (!newDate) return;
+        const updated = { ...customDeadlines, [grantId]: newDate };
+        setCustomDeadlines(updated);
+        setEditingDeadlineId(null);
+        window.firestoreDB.saveUserData({ customDeadlines: updated });
+      };
+
+      const handleAddCustomGrant = (e) => {
+        e.preventDefault();
+        if (!newGrant.title.trim()) return;
+        const created = {
+          ...newGrant,
+          id: 'custom-' + Date.now(),
+          isCustom: true,
+          cycleNote: 'Egendefinert ordning',
+          tags: [newGrant.region, newGrant.category]
+        };
+        const updatedCustom = [...customGrants, created];
+        setCustomGrants(updatedCustom);
+        window.firestoreDB.saveUserData({ customGrants: updatedCustom });
+        setNewGrant({
+          title: '',
+          category: 'Musikk',
+          region: 'Nasjonalt',
+          orgType: 'ENK / AS',
+          description: '',
+          deadline: '2027-04-01',
+          url: 'https://'
+        });
+        setShowAddModal(false);
+      };
+
+      const deleteCustomGrant = (grantId) => {
+        const updatedCustom = customGrants.filter(g => g.id !== grantId);
+        setCustomGrants(updatedCustom);
+        window.firestoreDB.saveUserData({ customGrants: updatedCustom });
+      };
+
+      const filteredGrants = allGrants.filter(grant => {
+        const q = searchQuery.toLowerCase();
+        const matchesSearch =
+          grant.title.toLowerCase().includes(q) ||
+          grant.description.toLowerCase().includes(q) ||
+          grant.region.toLowerCase().includes(q) ||
+          (grant.tags || []).some(t => t.toLowerCase().includes(q));
+
+        const matchesCategory = selectedCategory === 'Alle' || grant.category === selectedCategory;
+
+        let matchesRegion = true;
+        if (selectedRegion === 'Nasjonalt') {
+          matchesRegion = grant.region === 'Nasjonalt';
+        } else if (selectedRegion === 'Bergen & Vestland') {
+          matchesRegion = grant.region.includes('Vestland') || grant.region.includes('Bergen');
+        } else if (selectedRegion === 'Møre og Romsdal') {
+          matchesRegion = grant.region.includes('Møre og Romsdal');
+        }
+
+        return matchesSearch && matchesCategory && matchesRegion;
+      });
+
+      const stats = React.useMemo(() => {
+        let planned = 0, working = 0, sent = 0, approved = 0;
+        allGrants.forEach(g => {
+          const st = getGrantStatus(g);
+          if (st === 'Planlagt') planned++;
+          if (st === 'Under arbeid') working++;
+          if (st === 'Sendt') sent++;
+          if (st === 'Innvilget') approved++;
+        });
+        return { planned, working, sent, approved };
+      }, [allGrants, userStatus]);
+
+      const statusBadgeColor = (status) => {
+        switch (status) {
+          case 'Under arbeid': return 'bg-amber-50 text-amber-700 border-amber-200';
+          case 'Sendt': return 'bg-blue-50 text-blue-700 border-blue-200';
+          case 'Innvilget': return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+          case 'Avslag': return 'bg-rose-50 text-rose-700 border-rose-200';
+          default: return 'bg-slate-50 text-slate-700 border-slate-200';
+        }
+      };
+
+      const regionBadgeColor = (region) => {
+        if (region === 'Nasjonalt') return 'bg-indigo-50 text-indigo-700 border-indigo-100';
+        if (region.includes('Vestland') && region.includes('Møre')) return 'bg-teal-50 text-teal-700 border-teal-100';
+        if (region.includes('Bergen')) return 'bg-sky-50 text-sky-700 border-sky-100';
+        return 'bg-amber-50 text-amber-700 border-amber-100';
+      };
+
+      return (
+        <div className="max-w-5xl mx-auto px-4 pt-8">
+          <header className="mb-6 bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 bg-indigo-50 rounded-xl flex items-center justify-center text-indigo-600 shrink-0">
+                <Icon name="compass" className="w-6 h-6" />
+              </div>
+              <div>
+                <h1 className="text-2xl font-bold flex flex-wrap items-center gap-2">
+                  StipendRadar 2027
+                  <span className="text-xs bg-teal-50 text-teal-700 px-2.5 py-0.5 rounded-full font-medium border border-teal-200">
+                    Sky-synkronisert
+                  </span>
+                </h1>
+                <p className="text-slate-500 text-sm">
+                  Årshjul for musikk, konsert, film & kultur — Nasjonalt, Bergen/Vestland & Møre og Romsdal
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={() => setShowAddModal(true)}
+              className="px-4 py-2.5 bg-indigo-600 text-white rounded-xl text-xs font-semibold hover:bg-indigo-700 transition-colors flex items-center justify-center gap-1.5 shrink-0"
+            >
+              <Icon name="plus" className="w-4 h-4" />
+              Legg til ordning
+            </button>
+          </header>
+
+          <section className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
+            <div className="bg-white p-4 rounded-xl border border-slate-100 text-center shadow-sm">
+              <div className="text-2xl font-bold text-slate-800">{stats.planned}</div>
+              <div className="text-[11px] text-slate-500 uppercase tracking-wider font-semibold mt-1">Planlagt</div>
+            </div>
+            <div className="bg-white p-4 rounded-xl border border-slate-100 text-center shadow-sm">
+              <div className="text-2xl font-bold text-amber-600">{stats.working}</div>
+              <div className="text-[11px] text-slate-500 uppercase tracking-wider font-semibold mt-1">Under arbeid</div>
+            </div>
+            <div className="bg-white p-4 rounded-xl border border-slate-100 text-center shadow-sm">
+              <div className="text-2xl font-bold text-indigo-600">{stats.sent}</div>
+              <div className="text-[11px] text-slate-500 uppercase tracking-wider font-semibold mt-1">Sendt</div>
+            </div>
+            <div className="bg-white p-4 rounded-xl border border-slate-100 text-center shadow-sm">
+              <div className="text-2xl font-bold text-emerald-600">{stats.approved}</div>
+              <div className="text-[11px] text-slate-500 uppercase tracking-wider font-semibold mt-1">Innvilget</div>
+            </div>
+          </section>
+
+          <div className="flex border-b border-slate-200 mb-6">
+            <button
+              onClick={() => setActiveTab('Frister & Årshjul 2027')}
+              className={`pb-3 px-4 font-semibold text-sm transition-colors flex items-center gap-2 ${activeTab === 'Frister & Årshjul 2027' ? 'border-b-2 border-indigo-600 text-indigo-600' : 'text-slate-500 hover:text-slate-700'}`}
+            >
+              <Icon name="calendar" className="w-4 h-4" />
+              Frister & Årshjul 2027 ({filteredGrants.length})
+            </button>
+            <button
+              onClick={() => setActiveTab('Mine Søknader')}
+              className={`pb-3 px-4 font-semibold text-sm transition-colors flex items-center gap-2 ${activeTab === 'Mine Søknader' ? 'border-b-2 border-indigo-600 text-indigo-600' : 'text-slate-500 hover:text-slate-700'}`}
+            >
+              <Icon name="folder" className="w-4 h-4" />
+              Mine aktive søknader & notater
+            </button>
+          </div>
+
+          {activeTab === 'Frister & Årshjul 2027' ? (
+            <div>
+              <div className="bg-white p-4 rounded-xl border border-slate-100 shadow-sm mb-6 space-y-4">
+                <div className="relative">
+                  <input
+                    type="text"
+                    placeholder="Søk i ordninger, fagfelt, Bergen, Møre og Romsdal..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                  <span className="absolute left-3 top-3 text-slate-400">
+                    <Icon name="search" className="w-4 h-4" />
+                  </span>
+                </div>
+
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                  <div className="flex flex-wrap gap-1.5">
+                    {CATEGORIES.map(cat => (
+                      <button
+                        key={cat}
+                        onClick={() => setSelectedCategory(cat)}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${selectedCategory === cat ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+                      >
+                        {cat}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {REGIONS.map(reg => (
+                      <button
+                        key={reg}
+                        onClick={() => setSelectedRegion(reg)}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${selectedRegion === reg ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}`}
+                      >
+                        {reg}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                {filteredGrants.map((grant, index) => {
+                  const status = getGrantStatus(grant);
+                  const deadlineDate = new Date(grant.deadline + 'T23:59:59');
+                  const today = new Date();
+                  const diffDays = Math.ceil((deadlineDate - today) / (1000 * 60 * 60 * 24));
+                  const monthIndex = deadlineDate.getMonth();
+                  const year = deadlineDate.getFullYear();
+
+                  const prevGrant = index > 0 ? filteredGrants[index - 1] : null;
+                  const prevMonth = prevGrant ? new Date(prevGrant.deadline).getMonth() : -1;
+                  const showMonthHeader = monthIndex !== prevMonth;
+
+                  const hasNote = Boolean(userNotes[grant.id] && userNotes[grant.id].trim());
+
+                  return (
+                    <React.Fragment key={grant.id}>
+                      {showMonthHeader && (
+                        <div className="pt-3 pb-1 flex items-center gap-3">
+                          <span className="text-xs font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full border border-indigo-100">
+                            {MONTH_NAMES[monthIndex]} {year}
+                          </span>
+                          <div className="h-px bg-slate-200 flex-1"></div>
+                        </div>
+                      )}
+
+                      <div className="bg-white p-6 rounded-xl border border-slate-100 shadow-sm flex flex-col justify-between hover:border-slate-300 transition-all gap-4">
+                        <div>
+                          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-2">
+                            <div>
+                              <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                                <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 bg-slate-100 text-slate-700 rounded-md">
+                                  {grant.category}
+                                </span>
+                                <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-md border ${regionBadgeColor(grant.region)}`}>
+                                  {grant.region}
+                                </span>
+                                <span className="text-[10px] font-semibold px-2 py-0.5 bg-slate-50 text-slate-500 rounded-md border border-slate-200">
+                                  {grant.orgType}
+                                </span>
+                              </div>
+                              <h3 className="text-lg font-bold text-slate-900">{grant.title}</h3>
+                            </div>
+
+                            <div className="flex items-center gap-2 shrink-0">
+                              <select
+                                value={status}
+                                onChange={(e) => updateStatus(grant, e.target.value)}
+                                className={`text-xs font-semibold px-3 py-1.5 rounded-lg border focus:outline-none focus:ring-2 focus:ring-indigo-500 ${statusBadgeColor(status)}`}
+                              >
+                                {STATUS_OPTIONS.map(opt => (
+                                  <option key={opt} value={opt}>{opt}</option>
+                                ))}
+                              </select>
+                              {grant.isCustom && (
+                                <button
+                                  onClick={() => deleteCustomGrant(grant.id)}
+                                  title="Slett egendefinert ordning"
+                                  className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50"
+                                >
+                                  <Icon name="trash" className="w-4 h-4" />
+                                </button>
+                              )}
+                            </div>
+                          </div>
+
+                          <p className="text-sm text-slate-600 mb-3">{grant.description}</p>
+
+                          <div className="flex flex-wrap gap-1.5">
+                            {(grant.tags || []).map(t => (
+                              <span key={t} className="text-[11px] bg-slate-50 text-slate-500 px-2 py-0.5 rounded-md border border-slate-100">
+                                {t}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                          <div>
+                            <span className="font-semibold text-slate-400 block uppercase tracking-wider text-[10px]">
+                              Søknadsfrist {grant.cycleNote ? `• ${grant.cycleNote}` : ''}
+                            </span>
+                            {editingDeadlineId === grant.id ? (
+                              <div className="flex items-center gap-2 mt-1">
+                                <input
+                                  type="date"
+                                  defaultValue={grant.deadline}
+                                  onChange={(e) => updateDeadline(grant.id, e.target.value)}
+                                  className="px-2 py-1 border border-indigo-300 rounded-md text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                />
+                                <button
+                                  onClick={() => setEditingDeadlineId(null)}
+                                  className="text-slate-400 hover:text-slate-600 text-xs"
+                                >
+                                  Avbryt
+                                </button>
+                              </div>
+                            ) : (
+                              <div className="flex items-center gap-2 mt-0.5">
+                                <span className="font-bold text-slate-800 text-sm">{grant.deadline}</span>
+                                <button
+                                  onClick={() => setEditingDeadlineId(grant.id)}
+                                  title="Juster eksakt fristdato"
+                                  className="text-slate-400 hover:text-indigo-600 p-0.5"
+                                >
+                                  <Icon name="edit" className="w-3.5 h-3.5" />
+                                </button>
+                                {diffDays >= 0 ? (
+                                  <span className={`font-semibold ${diffDays <= 21 ? 'text-rose-600' : 'text-teal-700'}`}>
+                                    ({diffDays} dager igjen)
+                                  </span>
+                                ) : (
+                                  <span className="text-slate-400 font-medium">
+                                    (Frist passert – klikk blyant for neste runde)
+                                  </span>
+                                )}
+                              </div>
+                            )}
+                          </div>
+
+                          <div className="flex items-center gap-2">
+                            <button
+                              onClick={() => setSelectedGrant(grant)}
+                              className={`px-3 py-2 rounded-lg font-semibold transition-colors flex items-center gap-1.5 border ${hasNote ? 'bg-amber-50 text-amber-800 border-amber-200' : 'text-slate-600 border-slate-200 hover:bg-slate-50'}`}
+                            >
+                              <Icon name="notes" className="w-3.5 h-3.5" />
+                              {hasNote ? 'Se notat' : 'Notater'}
+                            </button>
+                            <a
+                              href={grant.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="px-4 py-2 bg-indigo-600 text-white rounded-lg font-semibold hover:bg-indigo-700 transition-colors flex items-center gap-1.5"
+                            >
+                              Sjekk portal
+                              <Icon name="external" className="w-3.5 h-3.5" />
+                            </a>
+                          </div>
+                        </div>
+                      </div>
+                    </React.Fragment>
+                  );
+                })}
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {allGrants.filter(g => getGrantStatus(g) !== 'Planlagt' || (userNotes[g.id] && userNotes[g.id].trim())).length === 0 ? (
+                <div className="bg-white p-10 rounded-2xl border border-slate-100 text-center space-y-2">
+                  <div className="text-slate-800 font-bold text-base">Ingen aktive søknader eller notater ennå</div>
+                  <p className="text-slate-500 text-sm max-w-md mx-auto">
+                    Endre status på en ordning fra «Planlagt» til f.eks. «Under arbeid» eller legg inn et prosjektnotat, så samles de her.
+                  </p>
+                </div>
+              ) : (
+                allGrants
+                  .filter(g => getGrantStatus(g) !== 'Planlagt' || (userNotes[g.id] && userNotes[g.id].trim()))
+                  .map(grant => {
+                    const status = getGrantStatus(grant);
+                    const notes = userNotes[grant.id] || '';
+                    return (
+                      <div key={grant.id} className="bg-white p-6 rounded-xl border border-slate-100 shadow-sm flex flex-col gap-4">
+                        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-md border ${statusBadgeColor(status)}`}>
+                                {status}
+                              </span>
+                              <span className="text-xs text-slate-400 font-semibold">Frist: {grant.deadline}</span>
+                            </div>
+                            <h3 className="text-lg font-bold text-slate-900 mt-1.5">{grant.title}</h3>
+                          </div>
+                          <select
+                            value={status}
+                            onChange={(e) => updateStatus(grant, e.target.value)}
+                            className="text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-700"
+                          >
+                            {STATUS_OPTIONS.map(opt => (
+                              <option key={opt} value={opt}>{opt}</option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                          <div className="text-xs font-semibold text-slate-500 mb-2">Dine prosjektnotater:</div>
+                          <textarea
+                            rows="3"
+                            placeholder="Hvilket prosjekt søker du for? (f.eks. konsertserie, kortfilmbudsjett, innspilling...)"
+                            value={notes}
+                            onChange={(e) => updateGrantNotes(grant.id, e.target.value)}
+                            className="w-full p-3 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                          />
+                        </div>
+                      </div>
+                    );
+                  })
+              )}
+            </div>
+          )}
+
+          {selectedGrant && (
+            <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+              <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-100 space-y-4">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+                  <h3 className="font-bold text-base text-slate-900 pr-4">{selectedGrant.title}</h3>
+                  <button onClick={() => setSelectedGrant(null)} className="text-slate-400 hover:text-slate-600">
+                    <Icon name="x" className="w-5 h-5" />
+                  </button>
+                </div>
+                <textarea
+                  rows="5"
+                  placeholder="Skriv inn prosjektidé, vedlegg som trengs eller budsjettnotater her..."
+                  value={userNotes[selectedGrant.id] || ''}
+                  onChange={(e) => updateGrantNotes(selectedGrant.id, e.target.value)}
+                  className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+                <button
+                  onClick={() => setSelectedGrant(null)}
+                  className="w-full py-2.5 bg-indigo-600 text-white rounded-xl font-semibold hover:bg-indigo-700 transition-colors text-sm"
+                >
+                  Lagre og lukk
+                </button>
+              </div>
+            </div>
+          )}
+
+          {showAddModal && (
+            <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+              <form onSubmit={handleAddCustomGrant} className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-100 space-y-4">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                  <h3 className="font-bold text-lg text-slate-900">Legg til ny tilskuddsordning</h3>
+                  <button type="button" onClick={() => setShowAddModal(false)} className="text-slate-400 hover:text-slate-600">
+                    <Icon name="x" className="w-5 h-5" />
+                  </button>
+                </div>
+
+                <div className="space-y-3 text-xs">
+                  <div>
+                    <label className="font-semibold text-slate-600 block mb-1">Navn på ordning *</label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="F.eks. Molde kommune – Kulturmidler"
+                      value={newGrant.title}
+                      onChange={(e) => setNewGrant({ ...newGrant, title: e.target.value })}
+                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="font-semibold text-slate-600 block mb-1">Kategori</label>
+                      <select
+                        value={newGrant.category}
+                        onChange={(e) => setNewGrant({ ...newGrant, category: e.target.value })}
+                        className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm"
+                      >
+                        {CATEGORIES.filter(c => c !== 'Alle').map(c => (
+                          <option key={c} value={c}>{c}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="font-semibold text-slate-600 block mb-1">Region</label>
+                      <select
+                        value={newGrant.region}
+                        onChange={(e) => setNewGrant({ ...newGrant, region: e.target.value })}
+                        className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm"
+                      >
+                        <option value="Nasjonalt">Nasjonalt</option>
+                        <option value="Bergen & Vestland">Bergen & Vestland</option>
+                        <option value="Møre og Romsdal">Møre og Romsdal</option>
+                        <option value="Vestland & Møre og Romsdal">Vestland & Møre og Romsdal</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="font-semibold text-slate-600 block mb-1">Søknadsfrist *</label>
+                      <input
+                        type="date"
+                        required
+                        value={newGrant.deadline}
+                        onChange={(e) => setNewGrant({ ...newGrant, deadline: e.target.value })}
+                        className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="font-semibold text-slate-600 block mb-1">Søkertype</label>
+                      <input
+                        type="text"
+                        value={newGrant.orgType}
+                        onChange={(e) => setNewGrant({ ...newGrant, orgType: e.target.value })}
+                        className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="font-semibold text-slate-600 block mb-1">Kort beskrivelse</label>
+                    <textarea
+                      rows="2"
+                      value={newGrant.description}
+                      onChange={(e) => setNewGrant({ ...newGrant, description: e.target.value })}
+                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="font-semibold text-slate-600 block mb-1">Lenke til søknadsportal</label>
+                    <input
+                      type="url"
+                      value={newGrant.url}
+                      onChange={(e) => setNewGrant({ ...newGrant, url: e.target.value })}
+                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm"
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  className="w-full py-2.5 bg-indigo-600 text-white rounded-xl font-semibold hover:bg-indigo-700 transition-colors text-sm"
+                >
+                  Legg til i StipendRadar
+                </button>
+              </form>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
