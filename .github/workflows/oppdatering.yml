@@ -17,7 +17,7 @@ jobs:
         with:
           python-version: '3.12'
 
-  - name: Opprett Nøkkelfil
+      - name: Opprett Nøkkelfil
         env:
           FIREBASE_KEY: ${{ secrets.FIREBASE_SA_JSON }}
         run: printf "%s" "$FIREBASE_KEY" | sed 's/^\xEF\xBB\xBF//' > serviceAccountKey.json
