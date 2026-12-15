@@ -17,12 +17,7 @@ jobs:
           python-version: '3.12'
 
       - name: Oppdater Data
-        run: |
-          python oppdatering.py
-
-      - name: Commit og Push Endringer
-        run: |
-          git config --global user.name 'GitHub Action'
-          git config --global user.email 'action@github.com'
-          git add -A
-          git diff --quiet && git diff --staged --quiet || (git commit -m 'Automatisk oppdatering av frister' && git push)
+- uses: google-github-actions/auth@v2
+  with:
+    workload_identity_provider: 'projects/607193479491/locations/global/workloadIdentityPools/github-actions/providers/github-actions'
+    service_account: 'firebase-adminsdk-fbsvc@stipendradar.iam.gserviceaccount.com'
