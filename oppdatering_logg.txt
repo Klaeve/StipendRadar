@@ -1,1 +1,7 @@
-Oppdatering fullført.
+Sist oppdatert: 2026-12-15T18:17:39.778464Z
+vestnorsk-vaar-1: 2027-01-11
+vestnorsk-vaar-2: 2027-05-03
+vestnorsk-host: 2027-08-09
+fritt-ord-jan: 2027-01-06
+kulturrom-vaar: 2027-03-01
+kulturrom-host: 2027-09-01
